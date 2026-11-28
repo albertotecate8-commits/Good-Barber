@@ -61,6 +61,22 @@ Para completar esas tres configuraciones sin entrar al panel haría falta un
 token se crea en el panel de la cuenta, así que requiere tu intervención una
 sola vez.
 
+### 0.4 Módulos administrativos (28 nov 2026)
+
+- `20261128120000_vision_administracion.sql`: rol `staff` (Empleado) y función
+  `can_operate`; tablas `positions`, `employee_hours` y `clients`; columnas
+  nuevas de `employees` (puesto, teléfono, comisión, ingreso, cuenta, notas) y
+  de `service_logs` (cliente, propina, forma de pago); un servicio del
+  catálogo o un empleado con ventas no se pueden borrar; triggers que impiden
+  mezclar referencias de otro negocio; `created_by` lo fija la base.
+- `20261128130000_vision_alta_cuentas.sql`: `account_provisioning`, lista de
+  altas autorizadas de un solo uso (10 min). Solo la Edge Function
+  `vision-usuarios` (clave secreta del lado del servidor, tras comprobar que
+  quien llama es propietario) escribe en ella. El guardián de registro
+  (`guard_auth_user_insert`) debe seguir siendo SECURITY INVOKER.
+- Edge Function `supabase/functions/vision-usuarios` (verify_jwt = false; la
+  autorización está en el código): `create_user` y `set_password`.
+
 ## 1. Decisión
 
 Smart Business Vision usa un **proyecto de Supabase nuevo e independiente**,

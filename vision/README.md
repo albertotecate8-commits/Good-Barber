@@ -73,6 +73,6 @@ Pages. `public/_headers` aplica CSP y las cabeceras de seguridad en ambos.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): arquitectura, decisiones y contrato con el motor.
 - [`docs/BASE-DE-DATOS.md`](docs/BASE-DE-DATOS.md): crear y conectar el proyecto de Supabase, migraciones, RLS, usuario del motor, respaldo.
 - [`docs/AUDITORIA-SEGURIDAD-INTEGRACION.md`](docs/AUDITORIA-SEGURIDAD-INTEGRACION.md): auditoría previa a la Etapa 2 (seguridad, respaldo, modelos, conectividad).
-- [`docs/FASE-1-ESTADO.md`](docs/FASE-1-ESTADO.md): estado de la Fase 1 por criterio de aceptación y bloqueos.
+- [`docs/FASE-1-ESTADO.md`](docs/FASE-1-ESTADO.md): **entrega de la Fase 1 (aplicación administrativa)**: funciones, roles, pruebas verificables y pendientes.
 - [`engine/README.md`](engine/README.md): motor de visión.
 - [`docs/PENDIENTES.md`](docs/PENDIENTES.md): decisiones abiertas.

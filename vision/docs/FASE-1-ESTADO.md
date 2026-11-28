@@ -1,96 +1,107 @@
-# Fase 1 — estado por entregable (27 nov 2026)
+# Fase 1 — Aplicación administrativa: entrega (28 nov 2026)
 
-> **Corrección de inventario:** dos **Tapo C110** (no C100). La primera ve los
-> espacios de ambos negocios. Ficha técnica y riesgos: `CONEXION-CAMARAS.md`.
+**URL:** https://smart-business-vision.netlify.app (Netlify, plan gratuito).
+**Base de datos:** proyecto propio de Supabase `mwyerhivkvumsepxynyq`, esquema
+`vision` (plan gratuito). No se tocaron los proyectos de Good Barber ni de
+Finanzas. No se activó ningún pago.
 
-**URL de la app:** https://smart-business-vision.netlify.app (Netlify, plan
-gratuito, sitio estático; decisión del propietario ante el bloqueo de
-credenciales de Cloudflare).
+Decisión del propietario (28 nov): la Fase 1 entrega la aplicación
+administrativa completa. La conexión de las cámaras, la detección de personas,
+el conteo, la ocupación y las alertas automáticas pasan a la **Fase 2**.
 
-## Criterios de aceptación
+## Funciones terminadas
 
-| # | Criterio | Estado | Evidencia |
-|---|---|---|---|
-| 1 | App publicada y accesible desde iPhone | **Publicada**; falta verificar en un iPhone real | Rutas 200; cabeceras CSP/HSTS; manifest `application/manifest+json`; E2E en Chromium con emulación de iPhone 14 |
-| 2 | Conexión real de Supabase | ✔ | Todas las llamadas del sitio publicado a `mwyerhivkvumsepxynyq` responden 200 |
-| 3 | Acceso de propietario | ✔ | Inicio y cierre de sesión, sesión persistente, protección de 4 rutas privadas y contraseña incorrecta rechazada (sitio publicado) |
-| 4 | Lectura real de las dos cámaras | **Bloqueado** | Ver «Bloqueos» |
-| 5 | Detección de personas | ✔ **con video público**; pendiente con las cámaras | YOLOX-Nano: 17 ms/cuadro (x86, 2 hilos); revisión visual de detecciones |
-| 6 | Conteo de entradas y salidas | ✔ lógica + integración; pendiente con las cámaras | 10 pruebas de lógica (anti-duplicados, temblor sobre la línea, cruces fuera del segmento); integración: 10 entradas y 10 salidas escritas por el rol limitado |
-| 7 | Ocupación por zonas | ✔ lógica + integración; pendiente con las cámaras | Permanencia, tolerancia de salida, sesiones; editor de zonas probado en el sitio publicado contra la base real |
-| 8 | Estadísticas reales en el dashboard | Pendiente | El dashboard ya lee las tablas reales; están vacías porque no hay cámaras conectadas (no se inventa nada) |
-| 9 | Eventos de seguridad | Implementado; pendiente de prueba con las cámaras | Desconexión/reconexión y presencia fuera de horario confirmado (alerta o «sin confirmar» según la confianza), con deduplicación de 15 min |
-| 10 | Estabilidad y documentación | Parcial | Reconexión con espera progresiva; las pruebas de horas continuas requieren las cámaras |
+Todas leen y guardan datos reales en Supabase. Los indicadores dicen
+«Sin datos» hasta que se capturan servicios: no hay datos de ejemplo.
 
-## Entregables de código
-
-- `vision/engine/`: motor (detección, ByteTrack, líneas, zonas, vigilancia,
-  métricas por hora como incrementos, latido). Usa el rol `vision_engine`.
-- `vision/src/components/settings/GeometryEditor.tsx` y `CountingLines.tsx`:
-  editor de zonas (Ajustes → Estaciones → «Zona») y de líneas (Ajustes →
-  Cámaras → «Líneas de entrada y salida»). Usa las mismas coordenadas
-  normalizadas que el motor.
-- `vision/netlify.toml`: compilación estática + revisión de secretos antes de
-  publicar.
-
-## Bloqueos (no se fingen como resueltos)
-
-1. **Cámaras → servidor de procesamiento.** Las Tapo C110 solo aceptan
-   conexiones RTSP entrantes y no hay ningún equipo en el local. La única vía
-   con $0 es abrir el puerto 554 del módem de Izzi **solo** hacia la IP del
-   servidor gratuito. Para eso falta:
-   - Saber si la línea de Izzi tiene IP pública o CGNAT. Se comprueba en el
-     local; capturas de `AUDITORIA-SEGURIDAD-INTEGRACION.md` §5.4. Con CGNAT
-     y sin IP pública gratuita, **la conexión remota es imposible** bajo las
-     condiciones actuales.
-   - Si el módem permite restringir por IP de origen. Si no, no se recomienda
-     abrir el puerto.
-   - La «Cuenta de cámara» en la app Tapo (usuario y contraseña RTSP) y una
-     prueba con VLC en la red local, primero con una sola cámara.
-   - La cuenta gratuita de Oracle Cloud. El registro exige que el
-     propietario verifique su identidad con tarjeta; no existe un conector
-     que pueda hacerlo.
-   - Advertencia: RTSP viaja **sin cifrar** aunque tenga contraseña.
-2. **Recuperación de contraseña desde el sitio publicado.** Los logs de Auth
-   muestran que Supabase sustituye el destino por la Site URL por defecto
-   (`http://localhost:3000`). Corregirlo exige cambiar la configuración de
-   Auth (Site URL y Redirect URLs), que solo se hace desde el panel o con un
-   token de la Management API que funcione. Mientras tanto, el administrador
-   técnico puede restablecer contraseñas.
-
-## Conclusión de conectividad (28 nov 2026)
-
-Restricciones vigentes del propietario:
-1. Sin equipos adicionales en el local y sin comprar nada.
-2. Sin servicios de pago.
-3. **No exponer los puertos 554 (RTSP) ni 2020 (ONVIF) a internet.**
-
-Infraestructura gratuita disponible: Netlify (sitio estático), Supabase (base,
-Auth, Edge Functions), GitHub y, si se crea, una VM de Oracle Always Free.
-
-| Vía | Requisito | ¿Cumple las restricciones? |
+| Módulo | Qué hace | Dónde |
 |---|---|---|
-| Túnel cifrado de salida desde el local (WireGuard, Tailscale, cloudflared) | Un equipo en el local que lo ejecute (la C110 y el módem Izzi no pueden) | **No** (restricción 1) |
-| Reenvío del puerto RTSP en el módem hacia Oracle, aunque se filtre por IP de origen | IP pública sin CGNAT + abrir 554 en la WAN; el video viaja sin cifrar | **No** (restricción 3) |
-| IPv6 directo | La C110 no usa IPv6 | **No es técnicamente posible** |
-| Nube de Tapo | No existe API de video para terceros | **No es técnicamente posible** |
-| Netlify o Supabase Edge Functions leyendo la cámara | Necesitarían conectarse a la cámara, igual que Oracle (entrada al módem) y además no admiten procesos continuos | **No** |
+| Dashboard general y comparativo | Servicios, ingresos y clientes de hoy; ingresos de la semana y del mes; mejor empleado del mes; tabla comparativa Good Barber / Glamour Studio; últimos servicios | Inicio |
+| Página de cada negocio | Los mismos indicadores solo de ese negocio, horario, estaciones, cámaras (Fase 2) y seguridad | Inicio → negocio |
+| Administración de negocios | Nombre, color, activo, nombre del establecimiento | Ajustes → Negocios |
+| Horarios comerciales | Semana por negocio, confirmación del propietario | Ajustes → Horarios |
+| Empleados | Alta, edición, desactivación y borrado (solo sin historial); negocio o ambos; puesto; teléfono; % de comisión; fecha de ingreso; cuenta vinculada; notas | Ajustes → Empleados |
+| Puestos | Alta, edición, desactivación y borrado | Ajustes → Empleados |
+| Horario por empleado | Semana con días de trabajo y de descanso; tabla semanal | Ajustes → Empleados → Horario |
+| Catálogo de servicios y precios | Por negocio: nombre, precio, duración, activo; no se borra si tiene ventas | Ajustes → Servicios y precios |
+| Registro de servicios realizados | Negocio, servicio (propone precio y duración), quién atendió, cliente (buscar o dar de alta en el momento), fecha y hora, duración, precio, propina, forma de pago, notas; edición y borrado | Servicios (y desde la ficha del cliente) |
+| Clientes e historial | Búsqueda por nombre, teléfono o correo; teléfono no duplicado; ficha con visitas, total gastado, ticket promedio, última visita, servicio favorito, empleado que más le atiende e historial | Clientes |
+| Productividad e ingresos por empleado | Servicios, ingresos, comisión, propinas, duración promedio, horas trabajadas contra horas de su horario (desde su ingreso), ocupación e ingreso por hora | Reportes |
+| Reportes diario, semanal y mensual | Por negocio o ambos y por empleado; ingresos por día; comparativo por negocio; servicios más vendidos; formas de pago; servicios por hora; clientes nuevos; exportación a CSV | Reportes |
+| Inventario y configuración de cámaras | Modelo, ubicación, perfil, líneas de entrada y salida (la lectura del video es Fase 2) | Ajustes → Cámaras |
+| Zonas y estaciones | Estaciones por negocio y su zona dibujada sobre la imagen | Ajustes → Estaciones |
+| Usuarios, roles y seguridad | El propietario **crea cuentas desde la app** (contraseña temporal) o da acceso a cuentas existentes, cambia roles, quita el acceso y pone contraseñas temporales; tabla de permisos | Ajustes → Usuarios y permisos |
+| Mi cuenta | Cambio de contraseña y cierre de sesión | Ajustes → Mi cuenta |
+| Diseño móvil y navegación | Barra inferior en iPhone (Inicio · Servicios · Clientes · Reportes · Ajustes), columna lateral en escritorio, PWA instalable | Toda la app |
 
-**Bloqueo exacto:** con las tres restricciones juntas **no existe ninguna vía**
-para que un servidor gratuito reciba el video de las C110. El motor (ya
-construido y probado) solo puede leer cámaras que alcance por red; desde
-fuera del local, eso exige un equipo local o abrir un puerto. El resultado
-del diagnóstico de CGNAT ya no cambia esta conclusión; solo importaría si el
-propietario decidiera aceptar un reenvío restringido por IP de origen.
+### Roles (los aplica la base de datos con RLS)
 
-**Lo que sí funciona hoy:** la app publicada, la base y la seguridad, el
-motor probado y las alertas nativas de Tapo (respaldo de vigilancia).
+| Permiso | Propietario | Administrador | Empleado | Solo lectura |
+|---|---|---|---|---|
+| Ver dashboard, clientes y reportes | ✓ | ✓ | ✓ | ✓ |
+| Registrar servicios y clientes | ✓ | ✓ | ✓ | — |
+| Corregir servicios de otros | ✓ | ✓ | — (solo los suyos) | — |
+| Catálogo, empleados, horarios, cámaras, estaciones | ✓ | ✓ | — | — |
+| Eliminar clientes | ✓ | ✓ | — | — |
+| Crear cuentas y cambiar roles | ✓ | — | — | — |
 
-**Decisiones que solo el propietario puede tomar para desbloquear:**
-- **A.** Aceptar un reenvío del 554 **restringido a la IP de Oracle**, con video
-  sin cifrar en el trayecto. Requiere IP pública sin CGNAT; ver
-  `CONEXION-CAMARAS.md`.
-- **B.** Usar en el local un equipo que **ya tenga** (sin comprar), encendido
-  durante el horario, para correr el motor o un túnel cifrado.
-- **C.** Mantener la Fase 1 sin conteo automático: app administrativa y
-  alertas de Tapo.
+## Pruebas verificables
+
+| Prueba | Cómo repetirla | Resultado (28 nov 2026) |
+|---|---|---|
+| Base de datos local: migraciones dos veces, RLS de los 4 roles, alta de cuentas autorizada, respaldo y restauración | `bash supabase/tests/run.sh` | Todas pasan |
+| Lógica de dinero, periodos en America/Mexico_City, reportes, comisiones, horas de horario, CSV | `npx vitest run` | 43 de 43 |
+| API real de Supabase: anónimo, propietario, puestos, empleados, horario, catálogo, clientes, servicios, separación de negocios, historial protegido, **cuenta Empleado creada desde la app** y sus límites | `node --env-file=.env.local scripts/prueba-supabase-real.mjs` (ver encabezado) | 40 de 40 |
+| Navegador sobre el **sitio publicado** con la base real, en iPhone 14 y escritorio 1366×900 | `node scripts/e2e-admin.cjs <carpeta> <archivo-contraseña> <correo> mobile\|desktop` | 18 de 18 en cada uno |
+| Restos de prueba en la base real | `node --env-file=.env.local scripts/limpieza-e2e.mjs …` + conteo SQL | 0 servicios, 0 clientes, 0 empleados, 0 catálogo, 0 puestos |
+| Revisión de secretos del sitio compilado | `npm run secrets:check` | Sin claves secretas |
+| Alertas de seguridad de Supabase | Security Advisor | Solo «protección de contraseñas filtradas» (opción del panel, ver pendientes) |
+
+Las 18 comprobaciones en navegador cubren: inicio de sesión; las 5 secciones;
+catálogo; puesto, empleado con comisión y horario; cliente y ficha; servicio
+con precio propuesto y propina; lista del día; búsqueda; reporte mensual con
+comisión correcta, CSV y vistas día/semana; dashboard; página del negocio;
+usuarios; configuración sin desbordes; **datos separados** de Good Barber y
+Glamour Studio (catálogo, reportes y página de cada negocio); **editar y
+desactivar empleado** (deja de ofrecerse y su historial sigue); **alta de una
+cuenta Empleado** que entra, solo registra y luego pierde el acceso; borrado
+de todo por la interfaz; cierre de sesión.
+
+Capturas: `docs/evidencia/fase1-admin/`.
+
+### Errores encontrados por las pruebas y corregidos
+
+1. El bloqueo de registro público impedía también que el propietario creara
+   cuentas desde la app (Supabase Auth agrega el metadato después de crear
+   al usuario). Solución: lista de altas autorizadas de un solo uso y
+   caducidad de 10 min, que solo llena la función del propietario
+   (migración `20261128130000`). Durante la corrección, una primera versión
+   «security definer» habría abierto el registro público; se detectó y se
+   corrigió en el acto. La prueba real confirma que el registro público
+   sigue bloqueado.
+2. El distintivo «Powered by Netlify» tapaba botones de los formularios en
+   el iPhone: se oculta mientras hay un formulario abierto.
+3. Al cambiar de negocio en Reportes se veían un instante las cifras del
+   filtro anterior: ahora se muestra «Cargando…».
+4. Etiquetas del gráfico diario encimadas en el iPhone; horas de horario
+   contadas antes de la fecha de ingreso del empleado.
+
+## Pendiente
+
+| Pendiente | Por qué | Quién |
+|---|---|---|
+| Capturar los datos reales: empleados, puestos, catálogo y precios de cada negocio, horario de Glamour Studio | No se inventan | Propietario, en la app |
+| Correo de recuperación de contraseña | Supabase envía el enlace a `localhost:3000` porque la Site URL de Auth no está configurada. Alternativa ya funcionando: el propietario pone una contraseña temporal desde Usuarios | Propietario: Supabase → Authentication → URL Configuration → Site URL `https://smart-business-vision.netlify.app` y Redirect URL `https://smart-business-vision.netlify.app/restablecer/` |
+| Protección de contraseñas filtradas | Opción del panel de Auth | Propietario: Authentication → Passwords (si su plan gratuito la ofrece) |
+| Prueba en un iPhone físico | Se probó con la emulación de iPhone 14 de Chromium/Playwright, no en Safari real | Propietario: abrir la URL en Safari → Compartir → Agregar a inicio |
+| Índice de `employees.user_id` | Aviso informativo de rendimiento; irrelevante con pocos empleados | Siguiente migración |
+| Cuentas de prueba | Quedan 3 cuentas `prueba-empleado-…@example.com` **sin acceso** (desactivadas) | Opcional: borrarlas en Authentication → Users |
+
+## Fase 2 — Inteligencia artificial y cámaras (no iniciada)
+
+Conexión de las Tapo C110, detección de personas, conteo de entradas y
+salidas, ocupación de estaciones y alertas automáticas. El motor
+(`vision/engine/`), sus tablas y los editores de zonas y líneas ya existen y
+están probados sin cámaras; el bloqueo de conectividad está documentado en
+`CONEXION-CAMARAS.md` (sin equipo en el local y sin abrir los puertos 554 ni
+2020 no hay vía gratuita para que un servidor reciba el video).
