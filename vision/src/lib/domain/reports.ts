@@ -127,7 +127,9 @@ export function buildReport(input: {
   const byEmployee: EmployeeRow[] = [...byEmpLogs.entries()].map(([employee_id, ls]) => {
     const t = totalsOf(ls);
     const emp = employee_id ? empById.get(employee_id) : undefined;
-    const sched = employee_id && schedTo >= from ? scheduledSeconds(employeeHours.filter((h) => h.employee_id === employee_id), from, schedTo) : null;
+    // Desde su fecha de ingreso si es posterior al inicio del periodo.
+    const schedFrom = emp?.hired_on && emp.hired_on > from ? emp.hired_on : from;
+    const sched = employee_id && schedTo >= schedFrom ? scheduledSeconds(employeeHours.filter((h) => h.employee_id === employee_id), schedFrom, schedTo) : employee_id && emp?.hired_on && emp.hired_on > schedTo ? 0 : null;
     return {
       employee_id,
       services: t.services,

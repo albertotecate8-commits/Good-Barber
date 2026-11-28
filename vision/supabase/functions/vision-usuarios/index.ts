@@ -112,6 +112,13 @@ Deno.serve(async (req) => {
     if (typeof role !== "string" || !ROLES.has(role)) return reply(origin, 400, { error: "Rol no válido." });
     if (!validPassword(body.password)) return reply(origin, 400, { error: "La contraseña temporal debe tener entre 10 y 72 caracteres." });
 
+    // Autoriza esta única alta (el guardián de registro la consume al crear la cuenta).
+    const adminDb = createClient(SUPABASE_URL, SECRET, { db: { schema: "vision" }, auth: { persistSession: false, autoRefreshToken: false } });
+    const { error: pErr } = await adminDb
+      .from("account_provisioning")
+      .upsert({ email, site_id: siteId, requested_by: who.user.id, expires_at: new Date(Date.now() + 10 * 60_000).toISOString() });
+    if (pErr) return reply(origin, 500, { error: `No se pudo autorizar el alta: ${pErr.message}` });
+
     const { data: created, error: cErr } = await admin.auth.admin.createUser({
       email,
       password: body.password,
@@ -120,6 +127,7 @@ Deno.serve(async (req) => {
       user_metadata: displayName ? { display_name: displayName } : {},
     });
     if (cErr || !created?.user) {
+      await adminDb.from("account_provisioning").delete().eq("email", email);
       const exists = /already|registered|exists/i.test(cErr?.message ?? "");
       return reply(origin, exists ? 409 : 400, {
         error: exists

@@ -18,6 +18,7 @@ import {
 import { draftFromRows, validateDrafts, WEEKDAY_LABELS, describeDay, WEEK_ORDER, type DayDraft } from "@/lib/domain/schedule";
 import { employeeSchema, firstIssue, positionSchema } from "@/lib/domain/validation";
 import { friendlyError } from "@/lib/domain/errors";
+import { localDateISO } from "@/lib/domain/time";
 import type { Employee, EmployeeHoursRow, Position } from "@/lib/domain/types";
 import { ROLE_LABELS } from "@/lib/domain/types";
 import { BackToSettings, ReadOnlyNotice } from "@/components/settings/common";
@@ -223,7 +224,7 @@ export default function EmpleadosPage() {
       <PageHeader
         title="Empleados"
         subtitle="Personal, puestos, comisiones y horarios"
-        action={canManage && c ? <Button size="sm" icon={<IconPlus size={18} />} onClick={() => { setError(null); setDraft(toDraft(null)); }}>Agregar</Button> : undefined}
+        action={canManage && c ? <Button size="sm" icon={<IconPlus size={18} />} onClick={() => { setError(null); setDraft({ ...toDraft(null), hired_on: localDateISO(new Date(), membership.timezone) }); }}>Agregar</Button> : undefined}
       />
       {!canManage && <ReadOnlyNotice />}
       {catalog.error ? (

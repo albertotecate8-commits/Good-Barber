@@ -543,5 +543,48 @@ do $$ begin
   end;
 end $$;
 
+-- ---------- Alta de cuentas autorizada por el propietario (un solo uso, con caducidad) ----------
+insert into vision.account_provisioning (email, site_id, requested_by) values ('autorizado@test.local', (select id from vision.sites limit 1), '00000000-0000-0000-0000-0000000000a1');
+insert into vision.account_provisioning (email, site_id, requested_by, expires_at) values ('caducado@test.local', (select id from vision.sites limit 1), '00000000-0000-0000-0000-0000000000a1', now() - interval '1 minute');
+do $$ begin
+  execute 'set local role supabase_auth_admin';
+  insert into auth.users (email) values ('autorizado@test.local');
+  begin
+    insert into auth.users (email) values ('autorizado2@test.local');
+    raise exception 'FALLO: aceptó una cuenta sin autorización';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into auth.users (email) values ('caducado@test.local');
+    raise exception 'FALLO: aceptó una autorización caducada';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+do $$ begin
+  if exists (select 1 from vision.account_provisioning where email = 'autorizado@test.local') then raise exception 'FALLO: la autorización no se consumió'; end if;
+  delete from auth.users where email = 'autorizado@test.local';
+  delete from vision.account_provisioning;
+  execute 'set local role supabase_auth_admin';
+  begin
+    insert into auth.users (email) values ('autorizado@test.local');
+    raise exception 'FALLO: la autorización se pudo usar dos veces';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into vision.account_provisioning (email, site_id, requested_by) values ('yo@test.local', (select id from vision.sites limit 1), '00000000-0000-0000-0000-0000000000a1');
+    raise exception 'FALLO: Auth pudo crear autorizaciones';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+do $$ begin
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+  begin
+    insert into vision.account_provisioning (email, site_id, requested_by) values ('x@test.local', (select id from vision.sites limit 1), '00000000-0000-0000-0000-0000000000a1');
+    raise exception 'FALLO: un usuario de la app pudo autorizar altas';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 select 'RLS OK' as resultado;
 -- (fin)

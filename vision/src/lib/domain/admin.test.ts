@@ -141,6 +141,18 @@ describe("reportes", () => {
     expect(r.byPayment[0]!.key).toBe("efectivo");
     expect(r.byService.find((s) => s.key === "tinte")!.revenueCents).toBe(30000);
   });
+  it("las horas de horario empiezan en la fecha de ingreso", () => {
+    const r = buildReport({
+      logs: [log({ employee_id: "e1" })],
+      employees: [{ ...emp("e1", null), hired_on: "2026-11-28" }],
+      employeeHours: [{ employee_id: "e1", weekday: 6, is_off: false, starts_at: "11:00", ends_at: "20:00" }],
+      from: "2026-11-01",
+      to: "2026-11-30",
+      todayISO: "2026-11-28",
+      timeZone: TZ,
+    });
+    expect(r.byEmployee[0]!.scheduledSeconds).toBe(9 * 3600); // solo el sábado 28, no los 4 sábados del mes
+  });
   it("CSV con BOM y comillas", () => {
     const csv = toCSV(["a", "b"], [["x,y", 'di "hola"'], [1, null]]);
     expect(csv.startsWith("﻿a,b\r\n")).toBe(true);

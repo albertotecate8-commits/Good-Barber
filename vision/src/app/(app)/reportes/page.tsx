@@ -128,7 +128,7 @@ function ReportesContent() {
               {period.kind !== "day" && (
                 <Section title="Ingresos por día">
                   <Card>
-                    <Columns rows={report.byDay.map((d) => ({ key: d.date, label: shortDay(d.date), value: d.revenueCents }))} format={formatMoney} highlight={today} />
+                    <Columns rows={report.byDay.map((d) => ({ key: d.date, label: report.byDay.length > 10 && ![1, 5, 10, 15, 20, 25, 30].includes(Number(d.date.slice(8, 10))) ? "" : shortDay(d.date), value: d.revenueCents }))} format={formatMoney} highlight={today} />
                   </Card>
                 </Section>
               )}
