@@ -394,5 +394,154 @@ do $$ begin
   end;
 end $$;
 
+-- ---------- Módulos administrativos: rol staff, empleados, clientes y servicios ----------
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a5', 'staff@test.local') on conflict do nothing;
+do $$
+declare v_site uuid := (select id from vision.sites limit 1);
+begin
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+  perform vision.add_member_by_email(v_site, 'staff@test.local', 'staff', 'Recepción');
+  begin
+    perform vision.add_member_by_email(v_site, 'staff@test.local', 'superusuario');
+    raise exception 'FALLO: aceptó un rol inexistente';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+
+do $$
+declare
+  v_site uuid := (select id from vision.sites limit 1);
+  v_gb uuid := (select id from vision.businesses where slug = 'good-barber');
+  v_gs uuid := (select id from vision.businesses where slug = 'glamour-studio');
+  v_pos uuid; v_emp uuid; v_emp2 uuid; v_tipo uuid; v_tipo_gs uuid; v_cli uuid; v_log uuid;
+begin
+  execute 'set local role authenticated';
+  -- Admin: catálogo, puestos, empleados y horario
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', true);
+  insert into vision.positions (site_id, name) values (v_site, 'Puesto prueba') returning id into v_pos;
+  insert into vision.employees (site_id, business_id, display_name, position_id, commission_percent, user_id)
+    values (v_site, v_gb, 'Empleado prueba', v_pos, 40, '00000000-0000-0000-0000-0000000000a5') returning id into v_emp;
+  insert into vision.employees (site_id, display_name) values (v_site, 'Empleado ambos') returning id into v_emp2;
+  begin
+    insert into vision.employees (site_id, display_name, user_id) values (v_site, 'Ajeno vinculado', '00000000-0000-0000-0000-0000000000a4');
+    raise exception 'FALLO: vinculó una cuenta que no es usuaria del establecimiento';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into vision.employees (site_id, display_name, commission_percent) values (v_site, 'Comisión mala', 150);
+    raise exception 'FALLO: aceptó comisión de 150 %%';
+  exception when check_violation then null;
+  end;
+  insert into vision.employee_hours (employee_id, weekday, starts_at, ends_at) values (v_emp, 1, '14:00', '20:00');
+  insert into vision.employee_hours (employee_id, weekday, is_off) values (v_emp, 0, true);
+  begin
+    insert into vision.employee_hours (employee_id, weekday, starts_at, ends_at) values (v_emp, 2, '20:00', '14:00');
+    raise exception 'FALLO: aceptó un horario invertido';
+  exception when check_violation then null;
+  end;
+  insert into vision.service_types (business_id, name, default_duration_minutes, default_price_cents) values (v_gb, 'Corte prueba', 30, 15000) returning id into v_tipo;
+  insert into vision.service_types (business_id, name, default_price_cents) values (v_gs, 'Uñas prueba', 25000) returning id into v_tipo_gs;
+
+  -- Staff: registra cliente y servicio; no configura
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a5', true);
+  if not vision.can_operate(v_site) or vision.can_manage(v_site) then raise exception 'FALLO: permisos del rol staff'; end if;
+  insert into vision.clients (site_id, full_name, phone) values (v_site, 'Cliente prueba', '618 123 4567') returning id into v_cli;
+  begin
+    insert into vision.clients (site_id, full_name, phone) values (v_site, 'Duplicado', '6181234567');
+    raise exception 'FALLO: aceptó un teléfono duplicado';
+  exception when unique_violation then null;
+  end;
+  insert into vision.service_logs (business_id, employee_id, service_type_id, client_id, started_at, ended_at, price_cents, tip_cents, payment_method, created_by)
+    values (v_gb, v_emp, v_tipo, v_cli, now() - interval '40 minutes', now() - interval '10 minutes', 15000, 2000, 'efectivo', '00000000-0000-0000-0000-0000000000a2')
+    returning id into v_log;
+  if (select created_by from vision.service_logs where id = v_log) <> '00000000-0000-0000-0000-0000000000a5' then
+    raise exception 'FALLO: se pudo atribuir el servicio a otra cuenta';
+  end if;
+  begin
+    insert into vision.service_logs (business_id, service_type_id, started_at, price_cents) values (v_gb, v_tipo_gs, now(), 100);
+    raise exception 'FALLO: aceptó un servicio de Glamour en Good Barber';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into vision.service_logs (business_id, started_at, price_cents, payment_method) values (v_gb, now(), 100, 'bitcoin');
+    raise exception 'FALLO: aceptó una forma de pago inválida';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into vision.service_types (business_id, name) values (v_gb, 'Staff no configura');
+    raise exception 'FALLO: staff creó un tipo de servicio';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into vision.employees (site_id, display_name) values (v_site, 'Staff no contrata');
+    raise exception 'FALLO: staff creó un empleado';
+  exception when insufficient_privilege then null;
+  end;
+  update vision.service_types set default_price_cents = 1 where id = v_tipo;
+  if (select default_price_cents from vision.service_types where id = v_tipo) <> 15000 then raise exception 'FALLO: staff cambió un precio'; end if;
+  update vision.service_logs set tip_cents = 2500 where id = v_log;
+  if (select tip_cents from vision.service_logs where id = v_log) <> 2500 then raise exception 'FALLO: staff no pudo corregir su propio servicio'; end if;
+  delete from vision.clients where id = v_cli;
+  if not exists (select 1 from vision.clients where id = v_cli) then raise exception 'FALLO: staff borró un cliente'; end if;
+
+  -- Admin registra otro servicio: staff no puede tocarlo
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', true);
+  insert into vision.service_logs (business_id, employee_id, service_type_id, started_at, price_cents) values (v_gb, v_emp2, v_tipo, now(), 15000);
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a5', true);
+  update vision.service_logs set price_cents = 0 where employee_id = v_emp2;
+  delete from vision.service_logs where employee_id = v_emp2;
+  if (select price_cents from vision.service_logs where employee_id = v_emp2) <> 15000 then raise exception 'FALLO: staff modificó un servicio ajeno'; end if;
+
+  -- Viewer: lee pero no captura
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', true);
+  if (select count(*) from vision.service_logs) <> 2 or (select count(*) from vision.clients) <> 1 then raise exception 'FALLO: viewer no ve el historial'; end if;
+  begin
+    insert into vision.clients (site_id, full_name) values (v_site, 'Viewer no captura');
+    raise exception 'FALLO: viewer creó un cliente';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into vision.service_logs (business_id, started_at, price_cents) values (v_gb, now(), 1);
+    raise exception 'FALLO: viewer registró un servicio';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Usuario ajeno: nada
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a4', true);
+  if (select count(*) from vision.service_logs) + (select count(*) from vision.clients) + (select count(*) from vision.employees)
+     + (select count(*) from vision.positions) + (select count(*) from vision.employee_hours) <> 0 then
+    raise exception 'FALLO: un usuario ajeno ve datos administrativos';
+  end if;
+
+  -- Historial protegido: no se borra un servicio del catálogo ni un empleado con servicios
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', true);
+  begin
+    delete from vision.service_types where id = v_tipo;
+    raise exception 'FALLO: se borró un tipo de servicio con historial';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    delete from vision.employees where id = v_emp;
+    raise exception 'FALLO: se borró un empleado con historial';
+  exception when foreign_key_violation then null;
+  end;
+  -- Un tipo sin historial sí se borra
+  delete from vision.service_types where id = v_tipo_gs;
+end $$;
+do $$ begin
+  execute 'set local role vision_engine_prueba';
+  begin
+    perform 1 from vision.clients;
+    raise exception 'FALLO: el motor lee clientes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from vision.service_logs;
+    raise exception 'FALLO: el motor lee servicios';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 select 'RLS OK' as resultado;
 -- (fin)

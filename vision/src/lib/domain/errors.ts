@@ -36,9 +36,12 @@ export function friendlyError(err: unknown): string {
     case "42501":
       return "No tienes permiso para hacer esto.";
     case "23505":
+      if (/clients_site_phone/.test(message)) return "Ya existe un cliente con ese teléfono.";
+      if (/employees_site_user/.test(message)) return "Esa cuenta ya está vinculada a otro empleado.";
+      if (/employees_site_name/.test(message)) return "Ya existe un empleado con ese nombre.";
       return "Ya existe un registro con ese nombre.";
     case "23503":
-      return "No se puede eliminar porque tiene historial asociado. Desactívalo en su lugar.";
+      return "No se puede eliminar porque tiene historial asociado (por ejemplo, servicios registrados). Desactívalo en su lugar.";
     case "23514":
       // Los CHECK y los RAISE con mensaje propio traen un texto útil.
       return /violates check constraint/i.test(message) ? "Algún dato está fuera del rango permitido." : message;

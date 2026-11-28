@@ -7,9 +7,15 @@
  * pide lo que el usuario ya tiene permitido ver.
  */
 import { getSupabase } from "../supabase/client";
-import { unwrap } from "../domain/errors";
+import { AppError, unwrap } from "../domain/errors";
 import type {
   Business,
+  Client,
+  Employee,
+  EmployeeHoursRow,
+  Position,
+  ServiceLog,
+  ServiceType,
   BusinessHoursRow,
   BusinessLiveState,
   CameraOverview,
@@ -271,4 +277,240 @@ export async function fetchNetworkChecks(siteId: string) {
   return unwrap(
     await sb().from("network_checks").select("id, created_at, public_ipv4, wan_ip_modem, isp_org, modem_model, source_ip_filter, verdict").eq("site_id", siteId).order("created_at", { ascending: false }).limit(10),
   ) as { id: number; created_at: string; public_ipv4: string | null; wan_ip_modem: string | null; isp_org: string | null; modem_model: string | null; source_ip_filter: string; verdict: string }[];
+}
+
+// ------------------------------------------------------------------ administración: puestos
+
+
+export async function fetchPositions(siteId: string): Promise<Position[]> {
+  return unwrap(await sb().from("positions").select("id, site_id, name, sort_order, active").eq("site_id", siteId).order("sort_order").order("name")) as Position[];
+}
+
+export async function createPosition(siteId: string, name: string, sortOrder: number) {
+  unwrap(await sb().from("positions").insert({ site_id: siteId, name, sort_order: sortOrder }).select("id").single());
+}
+
+export async function updatePosition(id: string, patch: Partial<Pick<Position, "name" | "active">>) {
+  unwrap(await sb().from("positions").update(patch).eq("id", id).select("id").single());
+}
+
+export async function deletePosition(id: string) {
+  unwrap(await sb().from("positions").delete().eq("id", id).select("id").single());
+}
+
+// ------------------------------------------------------------------ administración: empleados
+
+const EMPLOYEE_COLS = "id, site_id, business_id, display_name, position_id, phone, commission_percent, hired_on, user_id, notes, sort_order, active";
+
+export async function fetchEmployees(siteId: string): Promise<Employee[]> {
+  const rows = unwrap(await sb().from("employees").select(EMPLOYEE_COLS).eq("site_id", siteId).order("sort_order").order("display_name")) as Employee[];
+  // numeric llega como texto desde PostgREST.
+  return rows.map((e) => ({ ...e, commission_percent: e.commission_percent === null ? null : Number(e.commission_percent) }));
+}
+
+export type EmployeeInput = Omit<Employee, "id" | "site_id" | "sort_order">;
+
+export async function createEmployee(siteId: string, input: EmployeeInput, sortOrder: number): Promise<string> {
+  const row = unwrap(await sb().from("employees").insert({ ...input, site_id: siteId, sort_order: sortOrder }).select("id").single()) as { id: string };
+  return row.id;
+}
+
+export async function updateEmployee(id: string, input: Partial<EmployeeInput>) {
+  unwrap(await sb().from("employees").update(input).eq("id", id).select("id").single());
+}
+
+export async function deleteEmployee(id: string) {
+  unwrap(await sb().from("employees").delete().eq("id", id).select("id").single());
+}
+
+export async function fetchEmployeeHours(employeeIds: string[]): Promise<EmployeeHoursRow[]> {
+  if (employeeIds.length === 0) return [];
+  return unwrap(await sb().from("employee_hours").select("employee_id, weekday, is_off, starts_at, ends_at").in("employee_id", employeeIds)) as EmployeeHoursRow[];
+}
+
+/** Reemplaza la semana de un empleado (los días sin definir se eliminan). */
+export async function saveEmployeeWeek(employeeId: string, rows: Omit<EmployeeHoursRow, "employee_id">[], unsetWeekdays: number[]) {
+  if (rows.length > 0) {
+    unwrap(
+      await sb()
+        .from("employee_hours")
+        .upsert(rows.map((r) => ({ ...r, employee_id: employeeId })), { onConflict: "employee_id,weekday" })
+        .select("weekday"),
+    );
+  }
+  if (unsetWeekdays.length > 0) {
+    unwrap(await sb().from("employee_hours").delete().eq("employee_id", employeeId).in("weekday", unsetWeekdays).select("weekday"));
+  }
+}
+
+// ------------------------------------------------------------------ catálogo de servicios
+
+const SERVICE_TYPE_COLS = "id, business_id, name, default_duration_minutes, default_price_cents, active";
+
+export async function fetchServiceTypes(businessIds: string[]): Promise<ServiceType[]> {
+  if (businessIds.length === 0) return [];
+  return unwrap(await sb().from("service_types").select(SERVICE_TYPE_COLS).in("business_id", businessIds).order("name")) as ServiceType[];
+}
+
+export type ServiceTypeInput = Omit<ServiceType, "id">;
+
+export async function createServiceType(input: ServiceTypeInput) {
+  unwrap(await sb().from("service_types").insert(input).select("id").single());
+}
+
+export async function updateServiceType(id: string, input: Partial<ServiceTypeInput>) {
+  unwrap(await sb().from("service_types").update(input).eq("id", id).select("id").single());
+}
+
+export async function deleteServiceType(id: string) {
+  unwrap(await sb().from("service_types").delete().eq("id", id).select("id").single());
+}
+
+// ------------------------------------------------------------------ clientes
+
+const CLIENT_COLS = "id, site_id, full_name, phone, email, notes, active, created_at";
+
+/** Búsqueda por nombre, teléfono o correo. Sin texto: los más recientes. */
+export async function searchClients(siteId: string, text: string, limit = 50): Promise<Client[]> {
+  let q = sb().from("clients").select(CLIENT_COLS).eq("site_id", siteId);
+  const t = text.trim().replace(/[%,()*\\]/g, " ").trim();
+  if (t) {
+    const digits = t.replace(/\D/g, "");
+    const ors = [`full_name.ilike.*${t}*`, `email.ilike.*${t}*`];
+    if (digits.length >= 3) ors.push(`phone.ilike.*${digits.split("").join("*")}*`);
+    q = q.or(ors.join(","));
+    return unwrap(await q.order("full_name").limit(limit)) as Client[];
+  }
+  return unwrap(await q.order("created_at", { ascending: false }).limit(limit)) as Client[];
+}
+
+export async function fetchClient(id: string): Promise<Client | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return unwrap(await sb().from("clients").select(CLIENT_COLS).eq("id", id).maybeSingle()) as Client | null;
+}
+
+export async function fetchClientsByIds(ids: string[]): Promise<Client[]> {
+  const unique = [...new Set(ids)].filter(Boolean);
+  if (unique.length === 0) return [];
+  const out: Client[] = [];
+  for (let i = 0; i < unique.length; i += 150) {
+    out.push(...(unwrap(await sb().from("clients").select(CLIENT_COLS).in("id", unique.slice(i, i + 150))) as Client[]));
+  }
+  return out;
+}
+
+export async function countClients(siteId: string): Promise<number> {
+  const res = await sb().from("clients").select("id", { count: "exact", head: true }).eq("site_id", siteId);
+  if (res.error) unwrap(res);
+  return res.count ?? 0;
+}
+
+export async function countNewClients(siteId: string, startISO: string, endISO: string): Promise<number> {
+  const res = await sb().from("clients").select("id", { count: "exact", head: true }).eq("site_id", siteId).gte("created_at", startISO).lt("created_at", endISO);
+  if (res.error) unwrap(res);
+  return res.count ?? 0;
+}
+
+export type ClientInput = Omit<Client, "id" | "site_id" | "created_at">;
+
+export async function createClientRecord(siteId: string, input: ClientInput): Promise<Client> {
+  return unwrap(await sb().from("clients").insert({ ...input, site_id: siteId }).select(CLIENT_COLS).single()) as Client;
+}
+
+export async function updateClientRecord(id: string, input: Partial<ClientInput>) {
+  unwrap(await sb().from("clients").update(input).eq("id", id).select("id").single());
+}
+
+export async function deleteClientRecord(id: string) {
+  unwrap(await sb().from("clients").delete().eq("id", id).select("id").single());
+}
+
+// ------------------------------------------------------------------ servicios realizados
+
+const LOG_COLS =
+  "id, business_id, employee_id, station_id, service_type_id, client_id, started_at, ended_at, duration_seconds, price_cents, tip_cents, payment_method, notes, created_by, created_at";
+
+const PAGE = 1000;
+
+/**
+ * Servicios entre dos instantes, paginando (PostgREST devuelve como máximo
+ * 1000 filas por consulta): los reportes nunca se truncan en silencio.
+ */
+export async function fetchServiceLogs(filter: {
+  businessIds: string[];
+  startISO?: string;
+  endISO?: string;
+  employeeId?: string;
+  clientId?: string;
+  limit?: number;
+}): Promise<ServiceLog[]> {
+  if (filter.businessIds.length === 0) return [];
+  const out: ServiceLog[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    let q = sb().from("service_logs").select(LOG_COLS).in("business_id", filter.businessIds);
+    if (filter.startISO) q = q.gte("started_at", filter.startISO);
+    if (filter.endISO) q = q.lt("started_at", filter.endISO);
+    if (filter.employeeId) q = q.eq("employee_id", filter.employeeId);
+    if (filter.clientId) q = q.eq("client_id", filter.clientId);
+    const size = filter.limit ? Math.min(PAGE, filter.limit - offset) : PAGE;
+    const rows = unwrap(await q.order("started_at", { ascending: false }).order("id").range(offset, offset + size - 1)) as ServiceLog[];
+    out.push(...rows);
+    if (rows.length < size || (filter.limit && out.length >= filter.limit)) break;
+  }
+  return out;
+}
+
+export type ServiceLogInput = {
+  business_id: string;
+  employee_id: string | null;
+  service_type_id: string | null;
+  client_id: string | null;
+  station_id: string | null;
+  started_at: string;
+  ended_at: string | null;
+  price_cents: number;
+  tip_cents: number;
+  payment_method: ServiceLog["payment_method"];
+  notes: string | null;
+};
+
+export async function createServiceLog(input: ServiceLogInput) {
+  unwrap(await sb().from("service_logs").insert({ ...input, source: "manual" }).select("id").single());
+}
+
+export async function updateServiceLog(id: string, input: Partial<ServiceLogInput>) {
+  unwrap(await sb().from("service_logs").update(input).eq("id", id).select("id").single());
+}
+
+export async function deleteServiceLog(id: string) {
+  unwrap(await sb().from("service_logs").delete().eq("id", id).select("id").single());
+}
+
+// ------------------------------------------------------------------ cuentas (Edge Function del propietario)
+
+async function callUsersFunction(body: Record<string, unknown>) {
+  const { data, error } = await sb().functions.invoke("vision-usuarios", { body });
+  if (error) {
+    let message = error.message;
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === "function") {
+      try {
+        const j = (await ctx.json()) as { error?: string };
+        if (j.error) message = j.error;
+      } catch {
+        /* respuesta sin JSON */
+      }
+    }
+    if (/failed to send a request|failed to fetch/i.test(message)) message = "No se pudo contactar el servicio de cuentas. Revisa tu conexión.";
+    throw new AppError(message);
+  }
+  return data as { ok: boolean; user_id?: string };
+}
+
+export async function createAccount(siteId: string, input: { email: string; password: string; role: Role; display_name: string | null }) {
+  return callUsersFunction({ action: "create_user", site_id: siteId, ...input });
+}
+
+export async function setTemporaryPassword(siteId: string, userId: string, password: string) {
+  return callUsersFunction({ action: "set_password", site_id: siteId, user_id: userId, password });
 }

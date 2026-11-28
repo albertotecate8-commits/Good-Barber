@@ -15,6 +15,7 @@ import { CameraList } from "@/components/dashboard/CameraList";
 import { EngineBanner } from "@/components/dashboard/EngineBanner";
 import { SecurityEventList } from "@/components/dashboard/SecurityEventList";
 import { BusinessMark } from "@/components/layout/BusinessMark";
+import { BackToSettings } from "@/components/settings/common";
 import { Sheet } from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { Button, Card, ErrorBlock, Field, LoadingBlock, Notice, PageHeader, Section, Segmented, TextArea } from "@/components/ui/primitives";
@@ -74,6 +75,7 @@ export default function SeguridadPage() {
 
   return (
     <>
+      <BackToSettings />
       <PageHeader title="Seguridad" subtitle="Eventos, horarios y conexión de cámaras" />
 
       <Notice tone="info" title="Vigilancia principal: alertas de Tapo">

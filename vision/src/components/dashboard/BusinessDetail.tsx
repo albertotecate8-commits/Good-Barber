@@ -16,12 +16,17 @@ import { EngineBanner } from "./EngineBanner";
 import { CameraList } from "./CameraList";
 import { StationList } from "./StationList";
 import { SecurityEventList } from "./SecurityEventList";
+import { useAdminSummary } from "@/lib/hooks/useAdminSummary";
+import { useCatalog } from "@/lib/hooks/useCatalog";
+import { AdminOverview } from "../admin/AdminOverview";
 
 export function BusinessDetail({ business }: { business: Business }) {
   const { membership, canManage } = useSite();
   const tz = membership.timezone;
   const now = useNow();
   const { data, error, loading, reload } = useDashboard([business.id]);
+  const summary = useAdminSummary([business.id]);
+  const catalog = useCatalog();
   const events = useAsync(() => fetchSecurityEvents([business.id], { onlyOpen: false, limit: 5 }), [business.id]);
 
   const hours = data?.hours ?? [];
@@ -34,7 +39,7 @@ export function BusinessDetail({ business }: { business: Business }) {
         title={business.name}
         accent={business.accent_color}
         subtitle={data ? describeSchedule(status) : " "}
-        action={<Button variant="ghost" size="sm" icon={<IconRefresh size={18} />} onClick={() => { void reload(); void events.reload(); }} loading={loading && !!data} aria-label="Actualizar" />}
+        action={<Button variant="ghost" size="sm" icon={<IconRefresh size={18} />} onClick={() => { void reload(); void events.reload(); void summary.reload(); }} loading={loading && !!data} aria-label="Actualizar" />}
       />
       {!data && loading ? (
         <LoadingBlock />
@@ -46,10 +51,13 @@ export function BusinessDetail({ business }: { business: Business }) {
           return (
             <>
               {error && <ErrorBlock message={`No se pudo actualizar: ${error}`} onRetry={() => void reload()} />}
-              <EngineBanner engine={set.engine} now={now} />
-              <Section title="Hoy" description={`Actualizado ${formatRelative(data.fetchedAt.toISOString(), now)}`}>
-                <IndicatorGrid set={set} />
-              </Section>
+              {summary.error || catalog.error ? (
+                <ErrorBlock message={(summary.error || catalog.error)!} onRetry={() => { void summary.reload(); void catalog.reload(); }} />
+              ) : summary.data && catalog.data ? (
+                <AdminOverview summary={summary.data} catalog={catalog.data} businessIds={[business.id]} />
+              ) : (
+                <LoadingBlock />
+              )}
 
               <Section
                 title="Estaciones"
@@ -80,6 +88,11 @@ export function BusinessDetail({ business }: { business: Business }) {
                     ))}
                   </dl>
                 </Card>
+              </Section>
+
+              <Section title="Visión por cámaras · Fase 2" description={`Se llenará cuando las cámaras envíen video. Actualizado ${formatRelative(data.fetchedAt.toISOString(), now)}`}>
+                <EngineBanner engine={set.engine} now={now} />
+                <IndicatorGrid set={set} />
               </Section>
 
               <Section title="Seguridad reciente" action={<Link className="btn btn-ghost btn-sm" href="/seguridad/">Ver todo</Link>}>

@@ -89,8 +89,81 @@ export const stationSchema = z.object({
 
 export const memberSchema = z.object({
   email: z.string().trim().toLowerCase().email("Escribe un correo válido."),
-  role: z.enum(["owner", "admin", "viewer"]),
+  role: z.enum(["owner", "admin", "staff", "viewer"]),
   display_name: optionalText(60, "Nombre"),
+});
+
+export const newAccountSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Escribe un correo válido.").max(120, "Correo: máximo 120 caracteres."),
+  role: z.enum(["owner", "admin", "staff", "viewer"]),
+  display_name: optionalText(60, "Nombre"),
+  password: z.string().min(10, "La contraseña temporal debe tener al menos 10 caracteres.").max(72, "Máximo 72 caracteres."),
+});
+
+const phone = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : v))
+  .pipe(z.string().regex(/^[0-9+() -]{7,20}$/, "Teléfono: solo números, espacios, +, ( ) y guiones (7 a 20).").nullable());
+
+const optionalNumber = (min: number, max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      const n = Number(v.replace(",", "."));
+      if (!Number.isFinite(n) || n < min || n > max || !/^\d+([.,]\d{1,2})?$/.test(v)) {
+        ctx.addIssue({ code: "custom", message: `${label}: un número entre ${min} y ${max} (máximo 2 decimales).` });
+        return z.NEVER;
+      }
+      return n;
+    });
+
+export const positionSchema = z.object({ name: trimmed(1, 40, "Puesto") });
+
+export const employeeSchema = z.object({
+  display_name: trimmed(1, 60, "Nombre"),
+  business_id: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.guid("Negocio no válido.").nullable()),
+  position_id: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.guid("Puesto no válido.").nullable()),
+  phone,
+  commission_percent: optionalNumber(0, 100, "Comisión (%)"),
+  hired_on: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha de ingreso no válida.").nullable()),
+  user_id: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.guid("Cuenta no válida.").nullable()),
+  notes: optionalText(500, "Notas"),
+  active: z.boolean(),
+});
+
+export const serviceTypeSchema = z.object({
+  business_id: z.guid("Elige el negocio."),
+  name: trimmed(1, 60, "Nombre del servicio"),
+  default_duration_minutes: optionalInt(1, 600, "Duración (min)"),
+  active: z.boolean(),
+});
+
+export const clientSchema = z.object({
+  full_name: trimmed(1, 80, "Nombre"),
+  phone,
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.string().email("Correo no válido.").max(120).nullable()),
+  notes: optionalText(500, "Notas"),
+  active: z.boolean(),
 });
 
 /** slug a partir de un nombre: "Glamour Studio" → "glamour-studio". */

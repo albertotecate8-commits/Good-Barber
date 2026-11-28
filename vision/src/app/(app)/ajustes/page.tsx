@@ -8,7 +8,7 @@ import { ROLE_LABELS } from "@/lib/domain/types";
 import { APP_VERSION } from "@/lib/config";
 import { env } from "@/lib/env";
 import { Badge, Card, PageHeader, Section } from "@/components/ui/primitives";
-import { IconCamera, IconChair, IconChevronRight, IconClock, IconCpu, IconStore, IconUser, IconUsers } from "@/components/ui/icons";
+import { IconBriefcase, IconCamera, IconChair, IconChevronRight, IconClock, IconCpu, IconShield, IconStore, IconTag, IconUser, IconUsers } from "@/components/ui/icons";
 
 function Item({ href, icon, title, desc }: { href: string; icon: ReactNode; title: string; desc: string }) {
   return (
@@ -36,15 +36,26 @@ export default function AjustesPage() {
   return (
     <>
       <PageHeader title="Ajustes" subtitle={membership.site_name} />
-      <Section title="Configuración">
+      <Section title="Negocio">
         <div className="list">
-          <Item href="/ajustes/negocios/" icon={<IconStore size={18} />} title="Negocios" desc="Nombres, colores y permanencia por defecto" />
-          <Item href="/ajustes/camaras/" icon={<IconCamera size={18} />} title="Cámaras" desc="Dos Tapo C110 del establecimiento" />
-          <Item href="/ajustes/estaciones/" icon={<IconChair size={18} />} title="Estaciones" desc="Sillas, mesas y zonas de cada negocio" />
-          <Item href="/ajustes/red/" icon={<IconCpu size={18} />} title="Diagnóstico de red" desc="Comprobar Izzi y CGNAT desde el local" />
+          <Item href="/ajustes/negocios/" icon={<IconStore size={18} />} title="Negocios" desc="Good Barber y Glamour Studio: nombres y colores" />
+          <Item href="/ajustes/empleados/" icon={<IconBriefcase size={18} />} title="Empleados" desc="Personal, puestos, comisiones y horarios" />
+          <Item href="/ajustes/servicios/" icon={<IconTag size={18} />} title="Servicios y precios" desc="Catálogo de cada negocio" />
           <Item href="/ajustes/horarios/" icon={<IconClock size={18} />} title="Horarios" desc="Horario comercial por negocio" />
-          <Item href="/ajustes/usuarios/" icon={<IconUsers size={18} />} title="Usuarios" desc="Quién puede entrar y con qué rol" />
+        </div>
+      </Section>
+      <Section title="Acceso y seguridad">
+        <div className="list">
+          <Item href="/ajustes/usuarios/" icon={<IconUsers size={18} />} title="Usuarios y permisos" desc="Cuentas, roles y contraseñas" />
+          <Item href="/seguridad/" icon={<IconShield size={18} />} title="Eventos de seguridad" desc="Alertas registradas y su revisión" />
           <Item href="/ajustes/cuenta/" icon={<IconUser size={18} />} title="Mi cuenta" desc={email ?? ""} />
+        </div>
+      </Section>
+      <Section title="Cámaras y zonas" description="Configuración lista para la Fase 2 (visión por cámaras).">
+        <div className="list">
+          <Item href="/ajustes/camaras/" icon={<IconCamera size={18} />} title="Cámaras" desc="Inventario de las Tapo y líneas de conteo" />
+          <Item href="/ajustes/estaciones/" icon={<IconChair size={18} />} title="Estaciones y zonas" desc="Sillas, mesas y su zona en la imagen" />
+          <Item href="/ajustes/red/" icon={<IconCpu size={18} />} title="Diagnóstico de red" desc="Comprobar Izzi y CGNAT desde el local" />
         </div>
       </Section>
       <Section title="Sistema">

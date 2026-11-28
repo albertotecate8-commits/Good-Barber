@@ -35,7 +35,7 @@ echo "→ respaldo y restauración (solo datos de vision, en una base nueva)"
 DUMP=("${RUN_AS[@]}" pg_dump -h "$TMP" -p "$PORT" -U postgres -d postgres)
 "${RUN_AS[@]}" createdb -h "$TMP" -p "$PORT" -U postgres restaurada
 RPSQL=("${RUN_AS[@]}" psql -h "$TMP" -p "$PORT" -U postgres -d restaurada -v ON_ERROR_STOP=1 -q -X)
-"${DUMP[@]}" --schema=vision --data-only --no-owner --no-privileges > "$TMP/vision_datos.sql"
+"${DUMP[@]}" --schema=vision --data-only --disable-triggers --no-owner --no-privileges > "$TMP/vision_datos.sql"
 "${DUMP[@]}" --table=auth.users --data-only > "$TMP/auth_users.sql"   # en el proyecto real, Auth ya existe
 "${RPSQL[@]}" -f "$HERE/00_supabase_stub.sql"
 "${RPSQL[@]}" < "$TMP/auth_users.sql" >/dev/null

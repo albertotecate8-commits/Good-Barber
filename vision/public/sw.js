@@ -8,7 +8,7 @@
  * - Las notificaciones push propias se agregarán y probarán en un iPhone
  *   real más adelante (Etapa 6).
  */
-const VERSION = "sbv-v1";
+const VERSION = "sbv-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 

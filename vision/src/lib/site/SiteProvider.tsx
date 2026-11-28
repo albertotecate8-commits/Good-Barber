@@ -18,6 +18,8 @@ type SiteContextValue = {
   activeBusinesses: Business[];
   role: Role;
   canManage: boolean;
+  /** owner/admin/staff: registra servicios y clientes. */
+  canOperate: boolean;
   isOwner: boolean;
   reloadBusinesses: () => Promise<void>;
 };
@@ -72,6 +74,7 @@ export function SiteProvider({
       activeBusinesses: state.businesses.filter((b) => b.active),
       role,
       canManage: role === "owner" || role === "admin",
+      canOperate: role === "owner" || role === "admin" || role === "staff",
       isOwner: role === "owner",
       reloadBusinesses,
     };

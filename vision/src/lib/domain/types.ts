@@ -3,12 +3,21 @@
  * (ver supabase/migrations). Si cambias una migración, actualiza aquí.
  */
 
-export type Role = "owner" | "admin" | "viewer";
+export type Role = "owner" | "admin" | "staff" | "viewer";
 
 export const ROLE_LABELS: Record<Role, string> = {
   owner: "Propietario",
   admin: "Administrador",
+  staff: "Empleado",
   viewer: "Solo lectura",
+};
+
+/** Qué puede hacer cada rol (lo impone RLS en la base; esto solo lo explica). */
+export const ROLE_PERMISSIONS: Record<Role, string> = {
+  owner: "Todo: configuración, catálogo, empleados, reportes y administración de usuarios.",
+  admin: "Configura negocios, catálogo, empleados, horarios y cámaras; registra y corrige cualquier servicio. No administra usuarios.",
+  staff: "Registra servicios y clientes, y corrige solo los servicios que él capturó. Consulta reportes. No cambia configuración.",
+  viewer: "Solo consulta (dashboard, clientes y reportes).",
 };
 
 export type Membership = {
@@ -199,3 +208,85 @@ export type Member = {
  *   pending   → todavía no existe la fuente de datos.
  */
 export type DataQuality = "real" | "estimated" | "manual" | "pending";
+
+// ------------------------------------------------------------------ administración
+
+export type Position = {
+  id: string;
+  site_id: string;
+  name: string;
+  sort_order: number;
+  active: boolean;
+};
+
+export type Employee = {
+  id: string;
+  site_id: string;
+  /** null = trabaja en ambos negocios. */
+  business_id: string | null;
+  display_name: string;
+  position_id: string | null;
+  phone: string | null;
+  /** Porcentaje de comisión sobre el precio cobrado (sin propina). */
+  commission_percent: number | null;
+  hired_on: string | null;
+  user_id: string | null;
+  notes: string | null;
+  sort_order: number;
+  active: boolean;
+};
+
+export type EmployeeHoursRow = {
+  employee_id: string;
+  weekday: number;
+  is_off: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+};
+
+export type ServiceType = {
+  id: string;
+  business_id: string;
+  name: string;
+  default_duration_minutes: number | null;
+  default_price_cents: number | null;
+  active: boolean;
+};
+
+export type Client = {
+  id: string;
+  site_id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export type PaymentMethod = "efectivo" | "tarjeta" | "transferencia" | "otro";
+
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  efectivo: "Efectivo",
+  tarjeta: "Tarjeta",
+  transferencia: "Transferencia",
+  otro: "Otro",
+};
+
+export type ServiceLog = {
+  id: string;
+  business_id: string;
+  employee_id: string | null;
+  station_id: string | null;
+  service_type_id: string | null;
+  client_id: string | null;
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+  price_cents: number | null;
+  tip_cents: number;
+  payment_method: PaymentMethod | null;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+};
