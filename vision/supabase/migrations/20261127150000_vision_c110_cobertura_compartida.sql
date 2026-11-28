@@ -3,11 +3,12 @@
 -- Migración: 20261127150000_vision_c110_cobertura_compartida.sql
 -- =====================================================================
 -- Corrección del propietario (27 nov 2026):
---   * El modelo real es TP-Link Tapo C110, no C100. Hay DOS cámaras.
+--   * La cámara comprada es TP-Link Tapo C110 (no C100). El inventario exacto
+--     se confirma en la app Tapo antes de corregir cada registro.
 --   * La primera C110 ve los espacios de AMBOS negocios.
 --
 -- Cambios:
---   1. Modelo por defecto y registros existentes: Tapo C100 → Tapo C110.
+--   1. Modelo por defecto para cámaras nuevas: Tapo C110 (sin tocar las existentes).
 --   2. Una cámara puede observar estaciones y puertas de cualquier negocio
 --      del MISMO establecimiento (antes: solo del suyo).
 --   3. Cada línea de conteo indica a qué negocio pertenecen sus entradas
@@ -18,9 +19,11 @@
 -- Idempotente.
 -- =====================================================================
 
--- 1. Modelo real
+-- 1. Modelo: las cámaras NUEVAS se registran como Tapo C110 (el modelo que el
+--    propietario compró). Las existentes NO se modifican aquí: su modelo se
+--    corrige una por una cuando el propietario lo confirma en la app Tapo
+--    (Ajustes → Cámaras → Editar → Modelo).
 alter table vision.cameras alter column model set default 'TP-Link Tapo C110';
-update vision.cameras set model = 'TP-Link Tapo C110' where model = 'TP-Link Tapo C100';
 
 -- 2. Estaciones: la cámara debe ser del mismo establecimiento (no del mismo negocio)
 create or replace function vision.enforce_station_camera_business()

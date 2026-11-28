@@ -15,7 +15,7 @@ select vision.bootstrap_owner('owner@test.local', 'Propietario');
 do $$ begin
   if (select count(*) from vision.businesses) <> 2 then raise exception 'Se esperaban 2 negocios'; end if;
   if (select count(*) from vision.cameras) <> 2 then raise exception 'Se esperaban 2 cámaras'; end if;
-  if exists (select 1 from vision.cameras where model <> 'TP-Link Tapo C110') then raise exception 'Las cámaras deben ser Tapo C110'; end if;
+  if (select column_default from information_schema.columns where table_schema = 'vision' and table_name = 'cameras' and column_name = 'model') not like '%C110%' then raise exception 'El modelo por defecto debe ser Tapo C110'; end if;
   if (select count(*) from vision.stations) <> 0 then raise exception 'No deben existir estaciones inventadas'; end if;
   if (select count(*) from vision.business_hours bh join vision.businesses b on b.id = bh.business_id where b.slug = 'glamour-studio') <> 0
     then raise exception 'Glamour Studio no debe tener horario inventado'; end if;
