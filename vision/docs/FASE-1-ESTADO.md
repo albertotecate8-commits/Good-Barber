@@ -57,3 +57,40 @@ credenciales de Cloudflare).
    Auth (Site URL y Redirect URLs), que solo se hace desde el panel o con un
    token de la Management API que funcione. Mientras tanto, el administrador
    técnico puede restablecer contraseñas.
+
+## Conclusión de conectividad (28 nov 2026)
+
+Restricciones vigentes del propietario:
+1. Sin equipos adicionales en el local y sin comprar nada.
+2. Sin servicios de pago.
+3. **No exponer los puertos 554 (RTSP) ni 2020 (ONVIF) a internet.**
+
+Infraestructura gratuita disponible: Netlify (sitio estático), Supabase (base,
+Auth, Edge Functions), GitHub y, si se crea, una VM de Oracle Always Free.
+
+| Vía | Requisito | ¿Cumple las restricciones? |
+|---|---|---|
+| Túnel cifrado de salida desde el local (WireGuard, Tailscale, cloudflared) | Un equipo en el local que lo ejecute (la C110 y el módem Izzi no pueden) | **No** (restricción 1) |
+| Reenvío del puerto RTSP en el módem hacia Oracle, aunque se filtre por IP de origen | IP pública sin CGNAT + abrir 554 en la WAN; el video viaja sin cifrar | **No** (restricción 3) |
+| IPv6 directo | La C110 no usa IPv6 | **No es técnicamente posible** |
+| Nube de Tapo | No existe API de video para terceros | **No es técnicamente posible** |
+| Netlify o Supabase Edge Functions leyendo la cámara | Necesitarían conectarse a la cámara, igual que Oracle (entrada al módem) y además no admiten procesos continuos | **No** |
+
+**Bloqueo exacto:** con las tres restricciones juntas **no existe ninguna vía**
+para que un servidor gratuito reciba el video de las C110. El motor (ya
+construido y probado) solo puede leer cámaras que alcance por red; desde
+fuera del local, eso exige un equipo local o abrir un puerto. El resultado
+del diagnóstico de CGNAT ya no cambia esta conclusión; solo importaría si el
+propietario decidiera aceptar un reenvío restringido por IP de origen.
+
+**Lo que sí funciona hoy:** la app publicada, la base y la seguridad, el
+motor probado y las alertas nativas de Tapo (respaldo de vigilancia).
+
+**Decisiones que solo el propietario puede tomar para desbloquear:**
+- **A.** Aceptar un reenvío del 554 **restringido a la IP de Oracle**, con video
+  sin cifrar en el trayecto. Requiere IP pública sin CGNAT; ver
+  `CONEXION-CAMARAS.md`.
+- **B.** Usar en el local un equipo que **ya tenga** (sin comprar), encendido
+  durante el horario, para correr el motor o un túnel cifrado.
+- **C.** Mantener la Fase 1 sin conteo automático: app administrativa y
+  alertas de Tapo.
