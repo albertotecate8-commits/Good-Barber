@@ -86,6 +86,23 @@ Capturas: `docs/evidencia/fase1-admin/`.
 4. Etiquetas del gráfico diario encimadas en el iPhone; horas de horario
    contadas antes de la fecha de ingreso del empleado.
 
+## Dashboard estilo iOS (29 nov 2026)
+
+Diseño de la referencia del propietario (fondo gris azulado, tarjetas
+blancas, azul #2F80ED, navegación flotante de 4 iconos). KPIs y jerarquía:
+`DASHBOARD-KPIS.md`.
+
+| Pantalla | Ruta | Datos |
+|---|---|---|
+| Mis Cámaras | `/dispositivos/` | 2 cámaras y 4 estaciones reales (Silla 1 y 2 en Good Barber; Mesa 1 y 2 en Glamour Studio); estado real («Sin conexión al sistema», «Sin datos aún»); interruptor «Análisis» que se guarda |
+| Análisis del negocio | `/analisis/` | Clientes atendidos del periodo (diario, semanal, mensual) con comparación real; barras de 5 periodos; uso por estación desde el registro de servicios |
+| Controlador | `/dispositivos/estacion/?id=…` | Permanencia mínima y tolerancia de salida (se guardan); ocupación de hoy (Fase 2); modo nocturno calculado del horario |
+
+Vista de ejemplo del diseño: agregar `?ejemplo=1`; siempre muestra el aviso
+«Datos de ejemplo» y no guarda nada. Pruebas: `scripts/e2e-dashboard.cjs`
+(7 de 7 en iPhone y escritorio sobre el sitio publicado) y la regresión
+`scripts/e2e-admin.cjs` (sin la parte del propietario).
+
 ## Pendiente
 
 | Pendiente | Por qué | Quién |
