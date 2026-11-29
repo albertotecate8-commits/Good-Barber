@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Administración y análisis por cámaras para Good Barber y Glamour Studio.",
   manifest: "/manifest.webmanifest",
   applicationName: "Smart Business Vision",
-  appleWebApp: { capable: true, title: "SB Vision", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "SB Vision", statusBarStyle: "default" },
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#07080b",
+  themeColor: "#e6ecf3",
   colorScheme: "dark",
 };
 

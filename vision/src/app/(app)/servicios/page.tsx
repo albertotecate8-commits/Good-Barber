@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useSite } from "@/lib/site/SiteProvider";
 import { useCatalog } from "@/lib/hooks/useCatalog";
 import { useServiceLogs } from "@/lib/hooks/useServiceLogs";
@@ -18,7 +19,8 @@ import { Kpi } from "@/components/admin/Kpi";
 import { Button, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, Section, Segmented, Select } from "@/components/ui/primitives";
 import { IconPlus, IconChart } from "@/components/ui/icons";
 
-export default function ServiciosPage() {
+function ServiciosContent() {
+  const wantsNew = useSearchParams().get("registrar") === "1";
   const { membership, activeBusinesses, canOperate, canManage } = useSite();
   const tz = membership.timezone;
   const now = useNow();
@@ -30,6 +32,11 @@ export default function ServiciosPage() {
   const catalog = useCatalog();
   const ids = biz === "all" ? activeBusinesses.map((b) => b.id) : [biz];
   const logs = useServiceLogs(ids, period.from, period.to, { employeeId: emp || undefined });
+
+  useEffect(() => {
+    if (wantsNew && canOperate && catalog.data) setSheet((s) => s ?? { log: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsNew, canOperate, !!catalog.data]);
 
   const list = logs.data?.logs ?? [];
   const t = totalsOf(list);
@@ -101,5 +108,13 @@ export default function ServiciosPage() {
         </>
       )}
     </>
+  );
+}
+
+export default function ServiciosPage() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <ServiciosContent />
+    </Suspense>
   );
 }

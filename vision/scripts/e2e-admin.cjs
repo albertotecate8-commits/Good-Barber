@@ -52,11 +52,11 @@ const ok = (m) => console.log(`  ✔ [${MODE}] ${m}`);
     ok("inicio de sesión y dashboard");
 
     // Navegación principal
-    for (const [label, h] of [["Servicios", "Servicios"], ["Clientes", "Clientes"], ["Reportes", "Reportes"], ["Ajustes", "Ajustes"], ["Inicio", "Inicio"]]) {
+    for (const [label, h] of [["Dispositivos", "Mis Cámaras"], ["Análisis", "Análisis del"], ["Perfil", "Perfil"], ["Inicio", "Inicio"]]) {
       await navClick(label);
       await page.locator("h1").filter({ hasText: h }).first().waitFor({ timeout: 20000 });
     }
-    ok("la barra de navegación abre las 5 secciones");
+    ok("la navegación flotante abre las 4 secciones");
 
     // Catálogo
     await go("/ajustes/servicios/", "Servicios y precios");
@@ -170,7 +170,7 @@ const ok = (m) => console.log(`  ✔ [${MODE}] ${m}`);
     ok("pantalla de usuarios con tabla de permisos");
 
     // Pantallas de configuración existentes
-    for (const [p, h] of [["/ajustes/", "Ajustes"], ["/ajustes/negocios/", "Negocios"], ["/ajustes/horarios/", "Horarios"], ["/ajustes/camaras/", "Cámaras"], ["/ajustes/estaciones/", "Estaciones"], ["/seguridad/", "Seguridad"], ["/ajustes/cuenta/", "Mi cuenta"]]) {
+    for (const [p, h] of [["/ajustes/", "Perfil"], ["/ajustes/negocios/", "Negocios"], ["/ajustes/horarios/", "Horarios"], ["/ajustes/camaras/", "Cámaras"], ["/ajustes/estaciones/", "Estaciones"], ["/seguridad/", "Seguridad"], ["/ajustes/cuenta/", "Mi cuenta"]]) {
       await go(p, h); await noOverflow(h); await shot(h.toLowerCase().replace(/\s+/g, "-"));
     }
     ok("configuración, cámaras, estaciones, seguridad y cuenta sin desbordes");
@@ -231,7 +231,8 @@ const ok = (m) => console.log(`  ✔ [${MODE}] ${m}`);
     if (!/75/.test(r50)) throw new Error(`la comisión no se recalculó al 50 %: ${r50}`);
     ok("editar empleado (comisión 50 %), desactivarlo; ya no se ofrece al registrar y su historial sigue en reportes");
 
-    // ---- Crear usuario Empleado desde la app y entrar con él
+    // ---- Crear usuario Empleado desde la app y entrar con él (solo propietario)
+    if (!process.env.SKIP_OWNER) {
     await go("/ajustes/usuarios/", "Usuarios y permisos");
     await page.getByRole("button", { name: "Agregar" }).click();
     await sheet().getByLabel("Correo").fill(STAFF_EMAIL);
@@ -276,6 +277,7 @@ const ok = (m) => console.log(`  ✔ [${MODE}] ${m}`);
     await toast("Usuario guardado");
     await page.locator(".list-row").filter({ hasText: STAFF_EMAIL }).getByText("Sin acceso").waitFor();
     ok("el propietario crea una cuenta «Empleado», esta entra y solo registra (sin configurar); después se le quita el acceso");
+    }
 
     // Limpieza por la interfaz: servicio, cliente, catálogo, empleado, puesto
     await go("/servicios/", "Servicios");

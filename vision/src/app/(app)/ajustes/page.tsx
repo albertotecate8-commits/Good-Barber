@@ -35,7 +35,7 @@ export default function AjustesPage() {
   }
   return (
     <>
-      <PageHeader title="Ajustes" subtitle={membership.site_name} />
+      <PageHeader title="Perfil" subtitle={`${email ?? ""} · ${membership.site_name}`} />
       <Section title="Negocio">
         <div className="list">
           <Item href="/ajustes/negocios/" icon={<IconStore size={18} />} title="Negocios" desc="Good Barber y Glamour Studio: nombres y colores" />

@@ -95,3 +95,30 @@ export const IconTag = (p: IconProps) => (
 export const IconBriefcase = (p: IconProps) => (
   <svg {...base(p)}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /><path d="M3 13h18" /></svg>
 );
+export const IconGrid = (p: IconProps) => (
+  <svg {...base(p)}><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
+);
+export const IconTrend = (p: IconProps) => (
+  <svg {...base(p)}><path d="M4 4v16h16" /><path d="m7 15 4-5 3 3 5-6" /></svg>
+);
+export const IconSearch = (p: IconProps) => (
+  <svg {...base(p)}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+);
+export const IconX = (p: IconProps) => (
+  <svg {...base(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+export const IconReset = (p: IconProps) => (
+  <svg {...base(p)}><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v5h5" /></svg>
+);
+export const IconCheck = (p: IconProps) => (
+  <svg {...base(p)}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+export const IconMoon = (p: IconProps) => (
+  <svg {...base(p)}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /></svg>
+);
+export const IconDots = (p: IconProps) => (
+  <svg {...base(p)}><circle cx="12" cy="5.5" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="12" cy="18.5" r="1.3" /></svg>
+);
+export const IconTable = (p: IconProps) => (
+  <svg {...base(p)}><path d="M3 9h18" /><path d="M5 9v10M19 9v10" /><path d="M8 9V6h8v3" /></svg>
+);

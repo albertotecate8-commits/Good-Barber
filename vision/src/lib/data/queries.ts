@@ -514,3 +514,15 @@ export async function createAccount(siteId: string, input: { email: string; pass
 export async function setTemporaryPassword(siteId: string, userId: string, password: string) {
   return callUsersFunction({ action: "set_password", site_id: siteId, user_id: userId, password });
 }
+
+// ------------------------------------------------------------------ dispositivos (estado en vivo)
+
+export async function fetchStationLive(stationIds: string[]): Promise<StationLiveState[]> {
+  if (stationIds.length === 0) return [];
+  return unwrap(await sb().from("station_live_state").select("station_id, state, since, updated_at").in("station_id", stationIds)) as StationLiveState[];
+}
+
+export async function fetchOccupancyDay(stationIds: string[], localDate: string): Promise<StationOccupancyDaily[]> {
+  if (stationIds.length === 0) return [];
+  return unwrap(await sb().from("station_occupancy_daily").select("*").in("station_id", stationIds).eq("local_date", localDate)) as StationOccupancyDaily[];
+}

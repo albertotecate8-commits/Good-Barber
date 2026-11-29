@@ -5,7 +5,7 @@ import { Notice } from "../ui/primitives";
 export function BackToSettings() {
   return (
     <Link href="/ajustes/" className="back-link">
-      <IconChevronLeft size={18} /> Ajustes
+      <IconChevronLeft size={18} /> Perfil
     </Link>
   );
 }

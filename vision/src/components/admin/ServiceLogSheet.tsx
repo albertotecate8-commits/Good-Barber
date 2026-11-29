@@ -20,6 +20,7 @@ type Draft = {
   business_id: string;
   service_type_id: string;
   employee_id: string;
+  station_id: string;
   client: Client | null;
   started_at: string; // datetime-local
   duration: string; // minutos
@@ -59,6 +60,7 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
         business_id: log.business_id,
         service_type_id: log.service_type_id ?? "",
         employee_id: log.employee_id ?? "",
+        station_id: log.station_id ?? "",
         client: null,
         started_at: toLocalInput(new Date(log.started_at), tz),
         duration: log.duration_seconds ? String(Math.round(log.duration_seconds / 60)) : "",
@@ -78,6 +80,7 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
         business_id: businessId,
         service_type_id: "",
         employee_id: defaultEmployeeId ?? "",
+        station_id: "",
         client: defaultClient ?? null,
         started_at: toLocalInput(new Date(), tz),
         duration: "",
@@ -93,6 +96,7 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
 
   const types = catalog.serviceTypes.filter((t) => t.business_id === draft.business_id && (t.active || t.id === draft.service_type_id));
   const staff = employeesFor(catalog.employees, draft.business_id, draft.employee_id || null);
+  const stations = (catalog.stations ?? []).filter((s) => s.business_id === draft.business_id && (s.active || s.id === draft.station_id));
   const bizOptions = (log ? businesses : activeBusinesses).map((b) => ({ value: b.id, label: b.name }));
 
   function pickType(id: string) {
@@ -131,7 +135,7 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
       service_type_id: draft.service_type_id || null,
       employee_id: draft.employee_id || null,
       client_id: draft.client?.id ?? null,
-      station_id: log?.station_id ?? null,
+      station_id: draft.station_id || null,
       started_at: start.toISOString(),
       ended_at: ended,
       price_cents: price,
@@ -192,7 +196,7 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
                   label="Negocio"
                   value={draft.business_id}
                   options={bizOptions}
-                  onChange={(v) => setDraft({ ...draft, business_id: v, service_type_id: "", employee_id: staff.some((e) => e.id === draft.employee_id && (e.business_id === null || e.business_id === v)) ? draft.employee_id : "" })}
+                  onChange={(v) => setDraft({ ...draft, business_id: v, service_type_id: "", station_id: "", employee_id: staff.some((e) => e.id === draft.employee_id && (e.business_id === null || e.business_id === v)) ? draft.employee_id : "" })}
                 />
               )}
             </Field>
@@ -217,6 +221,16 @@ export function ServiceLogSheet({ open, onClose, onSaved, catalog, log, defaultB
               </Select>
             )}
           </Field>
+          {stations.length > 0 && (
+            <Field label="Estación" hint="Para el uso por estación en Análisis.">
+              {(id) => (
+                <Select id={id} value={draft.station_id} onChange={(e) => setDraft({ ...draft, station_id: e.target.value })}>
+                  <option value="">— Sin estación —</option>
+                  {stations.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </Select>
+              )}
+            </Field>
+          )}
           <ClientPicker value={draft.client} onChange={(c) => setDraft((d) => d && { ...d, client: c })} />
           <div className="two-cols">
             <Field label="Fecha y hora">
