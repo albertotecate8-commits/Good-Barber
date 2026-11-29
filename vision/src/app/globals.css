@@ -1058,7 +1058,9 @@ a { color: var(--accent); }
   .nav-item.active { background: var(--accent); color: #fff; }
   .nav-item.active .nav-icon { color: #fff; }
   .main { padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 40px); }
-  #nl-badge-frame { bottom: calc(var(--nav-h) + var(--safe-bottom) + 20px) !important; }
+  /* La etiqueta de Netlify tapaba contenido sobre la barra flotante. */
+  #nl-badge-frame { display: none !important; }
+  html { scroll-padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 32px); }
 }
 @media (min-width: 960px) {
   .rail { background: var(--bg-elevated); border-right-color: var(--border-soft); }
