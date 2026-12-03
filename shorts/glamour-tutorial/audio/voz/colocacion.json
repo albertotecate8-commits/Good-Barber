@@ -1,0 +1,47 @@
+[
+ {
+  "archivo": "l1.mp3",
+  "inicio": 0.4,
+  "fin": 3.56
+ },
+ {
+  "archivo": "l2.mp3",
+  "inicio": 3.7,
+  "fin": 6.78
+ },
+ {
+  "archivo": "l3.mp3",
+  "inicio": 9.3,
+  "fin": 12.7
+ },
+ {
+  "archivo": "l4.mp3",
+  "inicio": 14.2,
+  "fin": 18.95
+ },
+ {
+  "archivo": "l5.mp3",
+  "inicio": 22.4,
+  "fin": 27.23
+ },
+ {
+  "archivo": "l6.mp3",
+  "inicio": 32.3,
+  "fin": 36.51
+ },
+ {
+  "archivo": "l7.mp3",
+  "inicio": 37.4,
+  "fin": 40.56
+ },
+ {
+  "archivo": "l8.mp3",
+  "inicio": 41.3,
+  "fin": 49.35
+ },
+ {
+  "archivo": "l9.mp3",
+  "inicio": 51.55,
+  "fin": 54.95
+ }
+]
