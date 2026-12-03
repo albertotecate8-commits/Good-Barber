@@ -35,7 +35,7 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
     <div class="app-shell">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <img src="assets/img/marca-good-barber-blanco.png" alt="Good Barber" class="marca-emblema">
+          <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
         </div>
         <nav class="sidebar-nav">
           ${navItems
@@ -56,7 +56,7 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
 
       <div class="main-column">
         <header class="topbar">
-          <img src="assets/img/nombre-good-barber-blanco.png" alt="Good Barber" class="marca-nombre">
+          <img src="assets/img/nombre-good-barber.png" alt="Good Barber" class="marca-nombre">
           <div class="topbar-quien">
             <span class="topbar-sub">${title}</span>
             <strong class="topbar-title">${subtitle}</strong>

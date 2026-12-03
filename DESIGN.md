@@ -1,6 +1,6 @@
 ---
 name: Good Barber — Panel
-description: Negro de calle y verde ácido, con letra condensada de letrero y el rótulo de la barbería en blanco.
+description: El diseño de la referencia de calle —botones de píldora, recuadros planos, letra condensada— con los colores de Good Barber: negro y dorado.
 colors:
   bg: "#080808"
   bg-elevated: "#121212"
@@ -13,9 +13,9 @@ colors:
   text: "#f5f5f5"
   text-muted: "#a9a9a9"
   text-faint: "#8c8c8c"
-  accent: "#d4fb2e"
-  accent-strong: "#e4ff6b"
-  accent-deep: "#a8c91f"
+  accent: "#d8ac52"
+  accent-strong: "#efd08a"
+  accent-deep: "#a9821e"
   accent-contrast: "#0a0a0a"
   success: "#35c780"
   danger: "#f0554c"
@@ -103,13 +103,15 @@ components:
 
 ## Overview
 
-El panel toma el mundo de la referencia que puso el dueño: una interfaz de
-ropa de calle. Negro plano, verde ácido, titulares condensados en mayúsculas,
-tarjetas, botón de ancho completo en el color de acción y navegación con
-iconos de línea.
+El panel toma de la referencia que puso el dueño su MANERA, no su paleta:
+botones de píldora con la palabra en mayúsculas condensadas y una flecha,
+recuadros planos con un filete visible en vez de degradados, un titular
+grande de verdad con subrayado de marcador, encabezados de sección discretos
+y navegación de iconos de línea donde el activo se marca con color, no con
+cápsula.
 
-El rótulo de la barbería no desaparece: vive en el logotipo, en blanco, donde
-en la referencia va el suyo.
+Los colores son los de Good Barber: el negro de fondo y el dorado del
+rótulo.
 
 Es una superficie de **trabajo** (Operate), no un escaparate. El mundo aporta
 cuatro cosas y solo cuatro: **tipografía, color, densidad y una firma** —el
@@ -123,11 +125,12 @@ cifras enormes.
 ## Colors
 
 ### Primary
-**Verde ácido `#d4fb2e`**, muestreado de la referencia. Es el color de la
+**Dorado `#d8ac52`**, del rótulo de la barbería: `#a9821e` es el cuerpo de la
+letra y `#deba60` el relieve; el token queda entre los dos. Es el color de la
 acción y del dinero, y se usa con medida: la cifra del día, el botón
 principal, el elemento activo de la navegación, el subrayado. Nada más.
-`accent-strong #e4ff6b` para énfasis; `accent-deep #a8c91f` para hundidos.
-Sobre el verde, el texto va en `#0a0a0a` (16.6:1).
+`accent-strong #efd08a` para énfasis; `accent-deep #a9821e` para hundidos.
+Sobre el dorado, el texto va en `#0a0a0a` (9.4:1).
 
 ### Neutral
 **Negro plano en cinco capas**, desde el `#080808` de la referencia:
@@ -139,10 +142,10 @@ Sobre un negro neutro el secundario es neutro; el teñido se reserva a
 superficies de color.
 
 ### Named Rules
-- **El verde no se reparte.** Si todo es verde, nada lo es. Un elemento verde
-  manda por pantalla; el resto es negro y blanco.
-- **El dinero es verde.** Cualquier cifra en pesos que importe va en verde y
-  en voz de rótulo. El verde de «éxito» no se usa para dinero.
+- **El dorado no se reparte.** Si todo es dorado, nada lo es. Un elemento
+  dorado manda por pantalla; el resto es negro y blanco.
+- **El dinero es dorado.** Cualquier cifra en pesos que importe va en dorado
+  y en voz de rótulo. El verde de «éxito» no se usa para dinero.
 - **Contraste comprobado, no supuesto.** Todo texto ≥4.5:1 (grande ≥3:1),
   verificado sobre lo renderizado.
 
@@ -196,16 +199,16 @@ objeto iluminado desde arriba: `--shadow-xs` a `--shadow-lg`, más
 `--inset-hairline` (una línea clara de 1px arriba) que insinúa el canto.
 
 ### Named Rules
-- **Ningún resplandor de color.** Un halo verde sin desplazamiento no es
-  profundidad, es adorno — y emborrona el canto del propio botón verde.
+- **Ningún resplandor de color.** Un halo dorado sin desplazamiento no es
+  profundidad, es adorno — y emborrona el canto del propio botón dorado.
   La elevación se declara una vez: borde **o** sombra, nunca compitiendo.
 
 ## Shapes
 
 Radios de 10px (controles pequeños) a 34px (paneles flotantes). Las tarjetas
-van a 22px. Las píldoras (`999px`) se reservan a pestañas y chips.
+van a 22px. Las píldoras (`999px`) son del botón principal, las pestañas y los chips.
 
-**El subrayado de marcador** es la firma: un trazo verde, ligeramente
+**El subrayado de marcador** es la firma: un trazo dorado, ligeramente
 inclinado y con el canto irregular, de 96×10px. Va debajo de cada titular de
 pantalla y debajo de la cifra del día. Siempre corto y a la izquierda — es un
 remate, no un subrayado de procesador de texto.
@@ -213,12 +216,15 @@ remate, no un subrayado de procesador de texto.
 ## Components
 
 ### Buttons
-Primario: degradado verde, texto negro (16.6:1), 16px de radio, mínimo 44px
-de alto. Fantasma: superficie elevada con borde.
+Primario: **píldora** (`999px`), plano dorado sólido —nunca degradado—, la
+palabra en mayúsculas condensadas y una flecha al final. Texto negro
+(9.4:1), mínimo 48px de alto. Fantasma: superficie elevada con borde.
 
 ### Cards / Containers
-Degradado vertical sutil de `bg-card-2` a `bg-card`, borde `border-soft`,
-22px de radio. **Tarjetas anidadas, nunca.**
+**Planos**, sin degradado y sin sombra: relleno sólido y un filete de 1px
+que se ve, 22px de radio. La elevación se declara una vez, y aquí es el
+borde. La tarjeta de la cifra del día lleva filete dorado para distinguirse.
+**Tarjetas anidadas, nunca.**
 
 ### Iconos
 Dibujados en SVG (`js/iconos.js`), rejilla de 24, trazo 1.7, remates
@@ -227,13 +233,12 @@ ninguno es de la barbería.
 
 ### El logotipo
 `assets/img/*-blanco.png`, extraído del original con alfa derivado de la
-luminancia. En blanco, no en su dorado: el dorado al lado del verde ácido se
-apaga, y en la referencia el logotipo va en blanco. El emblema completo con
+luminancia. En su dorado, que es el mismo acento de la interfaz. El emblema completo con
 filigrana en login y barra lateral; solo el nombre en el encabezado del
 teléfono, donde la filigrana no se leería.
 
 ### Inputs / Fields
-Fondo hundido (`bg-input`), borde que se vuelve verde al enfocar. El anillo de
+Fondo hundido (`bg-input`), borde que se vuelve dorado al enfocar. El anillo de
 foco con teclado es `outline: 2px solid var(--accent)` con 2px de separación.
 
 ### Superficies del navegador
@@ -251,7 +256,8 @@ desplazamiento están tematizados. Lo que no se dibuja también es de la casa.
 **No**
 - Emoji como iconos.
 - Resplandores de color sobre el fondo negro.
-- Verde repartido por toda la pantalla.
+- Degradados metálicos en los botones: la referencia usa planos sólidos.
+- Dorado repartido por toda la pantalla.
 - Cortar una etiqueta con puntos suspensivos: se acorta el texto.
 - `animation-fill-mode: both` con transformaciones en un contenedor: la matriz
   identidad que deja crea bloque contenedor y rompe cualquier hijo

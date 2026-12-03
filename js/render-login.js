@@ -9,7 +9,7 @@ export function renderLogin(root, { onSignedIn }) {
       <div class="login-screen">
         <div class="login-box">
           <div class="login-brand">
-            <img src="assets/img/marca-good-barber-blanco.png" alt="Good Barber" class="marca-emblema">
+            <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
             <div class="tagline">Administración de barbería</div>
           </div>
 
@@ -91,7 +91,7 @@ export function renderLogin(root, { onSignedIn }) {
       <div class="login-screen">
         <div class="login-box">
           <div class="login-brand">
-            <img src="assets/img/marca-good-barber-blanco.png" alt="Good Barber" class="marca-emblema">
+            <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
           </div>
           <div class="card" id="create-account-card">
             <p class="text-muted">Comprobando el estado del sistema…</p>
@@ -187,7 +187,7 @@ export function renderAccountDisabled(root, { onBack }) {
     <div class="login-screen">
       <div class="login-box">
         <div class="login-brand">
-          <img src="assets/img/marca-good-barber-blanco.png" alt="Good Barber" class="marca-emblema">
+          <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
         </div>
         <div class="card text-center">
           <h3>Cuenta desactivada</h3>
@@ -210,7 +210,7 @@ export function renderPasswordRecovery(root, { onDone }) {
     <div class="login-screen">
       <div class="login-box">
         <div class="login-brand">
-          <img src="assets/img/marca-good-barber-blanco.png" alt="Good Barber" class="marca-emblema">
+          <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
           <div class="tagline">Crear nueva contraseña</div>
         </div>
 

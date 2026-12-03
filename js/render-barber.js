@@ -439,11 +439,9 @@ export async function renderBarberServices(container, ctx, opciones = {}) {
           <span class="dash-quick-action-arrow">→</span>
         </button>
 
-        <div class="card mt-16">
-          <div class="field">
-            <label for="services-date">Ver día</label>
-            <input type="date" id="services-date" value="${state.date}">
-          </div>
+        <div class="selector-dia mt-16">
+          <label for="services-date">Ver día</label>
+          <input type="date" id="services-date" value="${state.date}">
         </div>
 
         <div class="card dash-hero" id="services-day-total">
