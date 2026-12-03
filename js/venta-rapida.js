@@ -21,6 +21,26 @@ import { icono } from "./iconos.js";
 // Cuánto se queda en pantalla el «Deshacer» antes de desaparecer.
 const SEGUNDOS_PARA_DESHACER = 8;
 
+/* Las promociones existen para la página de reservas: el cliente las elige
+   al pedir cita. En la mano del barbero estorban, porque lo que cobra a
+   diario son los cortes de siempre. No se ocultan —a veces se cobra una
+   promo— pero se van al final, detrás del catálogo normal.
+
+   Se reconocen por el nombre, que es lo único que las distingue: la tabla
+   `services` no tiene un campo de promoción. Si algún día se les cambia el
+   nombre, dejan de irse al final y vuelven a mezclarse; el arreglo de fondo
+   sería una columna propia, no adivinar por el texto. */
+const ES_PROMOCION = /^\s*promo/i;
+
+function promocionesAlFinal(servicios) {
+  const normales = [];
+  const promos = [];
+  for (const s of servicios) {
+    (ES_PROMOCION.test(s?.name || "") ? promos : normales).push(s);
+  }
+  return [...normales, ...promos];
+}
+
 /* Registra una venta de un servicio. Lo usan las dos presentaciones: la
    barra flotante de Servicios y el carrusel de la portada.
 
@@ -67,7 +87,7 @@ export async function montarBarraVentaRapida(raiz, { barberId, totalDelDia, onRe
 
   let servicios = [];
   try {
-    servicios = await data.listServices(true);
+    servicios = promocionesAlFinal(await data.listServices(true));
   } catch (error) {
     // Sin catálogo no hay botones que pintar. No se inventa ninguno ni se
     // deja una barra vacía ocupando pantalla.
@@ -194,7 +214,7 @@ export async function montarRailVentaRapida(raiz, { barberId, onRegistrada }) {
 
   let servicios = [];
   try {
-    servicios = await data.listServices(true);
+    servicios = promocionesAlFinal(await data.listServices(true));
   } catch (error) {
     toast(friendlyError(error), "error");
     return;
