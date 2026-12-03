@@ -13,49 +13,48 @@
 ========================================================= */
 
 :root {
-  /* ---- Superficies: el azul marino del rótulo, en capas ----
-     Muestreado del logotipo: el fondo va de #000D1A a #00183C y el dominante
-     es #001635. De ahí sale toda la escala; no es un azul elegido a ojo. ---- */
-  --bg: #000b1f;
-  --bg-elevated: #03142e;
-  --bg-card: #061a38;
-  --bg-card-2: #0a2246;
-  --bg-input: #00081a;
-  --border: #15325e;
-  --border-soft: #0c2546;
-  --border-strong: #214884;
+  /* ---- Superficies: negro neutro en capas ----
+     Muestreado de la referencia que puso el dueño: su fondo es #080808, un
+     negro plano y sin temperatura. Las capas suben desde ahí. ---- */
+  --bg: #080808;
+  --bg-elevated: #121212;
+  --bg-card: #161616;
+  --bg-card-2: #1d1d1d;
+  --bg-input: #0b0b0b;
+  --border: #2a2a2a;
+  --border-soft: #1e1e1e;
+  --border-strong: #3a3a3a;
 
   /* ---- Texto ---- */
-  --text: #f3f6fb;
-  /* Teñido del propio azul, nunca gris: sobre una superficie de color, un
-     gris neutro se ve sucio. 9.1:1 sobre --bg. */
-  --text-muted: #9fb2ce;
+  --text: #f5f5f5;
+  /* Sobre un negro neutro el secundario es neutro: 8.5:1 sobre --bg. */
+  --text-muted: #a9a9a9;
   /* Antes #626975: solo 3.2-3.6:1 sobre --bg/--bg-elevated/--bg-card, por
      debajo del mínimo WCAG AA (4.5:1) para texto normal — y este color se
      usa en texto con información real (labels del login, etiquetas de
      nav, código de cita, reparto del dashboard), no solo decorativo.
      Aclarado a #7c8390: ≥4.5:1 en las tres superficies. */
-  --text-faint: #8098bc;   /* 6.7:1 sobre --bg, 5.4:1 sobre --bg-card-2 */
+  --text-faint: #8c8c8c;   /* 6:1 sobre --bg, 5:1 sobre --bg-card-2 */
 
   /* ---- Acento dorado champagne (identidad principal, uso moderado) ---- */
-  /* El dorado también sale del rótulo: #A9821E en el cuerpo de la letra,
-     #DEBA60 en el relieve. --accent queda entre los dos. */
-  --accent: #d8ac52;
-  --accent-strong: #efd08a;
-  --accent-deep: #a9821e;
-  --accent-soft: rgba(216, 172, 82, 0.15);
-  --accent-soft-2: rgba(216, 172, 82, 0.08);
-  --accent-contrast: #000b1f;   /* 9.3:1 sobre el dorado */
-  --accent-gradient: linear-gradient(160deg, #efd08a 0%, #d8ac52 48%, #a9821e 100%);
+  /* El verde ácido de la referencia, muestreado: #D4FB2E. Es el color de la
+     acción y del dinero, y se usa con medida — si todo es verde, nada lo es. */
+  --accent: #d4fb2e;
+  --accent-strong: #e4ff6b;
+  --accent-deep: #a8c91f;
+  --accent-soft: rgba(212, 251, 46, 0.14);
+  --accent-soft-2: rgba(212, 251, 46, 0.07);
+  --accent-contrast: #0a0a0a;   /* 16.6:1 sobre el verde */
+  --accent-gradient: linear-gradient(160deg, #e4ff6b 0%, #d4fb2e 48%, #a8c91f 100%);
 
   /* ---- Acento frío secundario: apoyo muy sutil para dar contraste de
      temperatura a la profundidad (fondos ambientales, resplandores
      alternos). Nunca sustituye al dorado como color de acción. ---- */
-  --accent-cool: #8fb3dc;
-  --accent-cool-strong: #b6d0ee;
-  --accent-cool-soft: rgba(143, 179, 220, 0.1);
-  --accent-cool-soft-2: rgba(143, 179, 220, 0.05);
-  --accent-cool-contrast: #00081a;
+  --accent-cool: #9aa3ad;
+  --accent-cool-strong: #c3cad2;
+  --accent-cool-soft: rgba(154, 163, 173, 0.1);
+  --accent-cool-soft-2: rgba(154, 163, 173, 0.05);
+  --accent-cool-contrast: #0b0b0b;
 
   /* ---- Estado ---- */
   --success: #35c780;
@@ -68,9 +67,9 @@
   --info-bg: rgba(90, 169, 230, 0.14);
 
   /* ---- Superficie "glass" discreta (paneles flotantes: toasts, modales) ---- */
-  --glass-bg: rgba(5, 23, 51, 0.78);
-  --glass-bg-strong: rgba(3, 18, 42, 0.92);
-  --glass-border: rgba(216, 172, 82, 0.14);
+  --glass-bg: rgba(18, 18, 18, 0.8);
+  --glass-bg-strong: rgba(12, 12, 12, 0.93);
+  --glass-border: rgba(255, 255, 255, 0.09);
   --glass-blur: 18px;
 
   /* ---- Radios (premium, más redondeados en superficies grandes) ---- */
@@ -151,9 +150,9 @@ body {
    sutil en la esquina opuesta y grano casi imperceptible — para que el
    negro profundo tenga volumen real sin distraer del contenido. */
 body {
-  background-image: radial-gradient(circle at 15% -10%, rgba(216, 172, 82, 0.07) 0%, transparent 44%),
-    radial-gradient(circle at 100% 4%, rgba(33, 72, 132, 0.3) 0%, transparent 46%),
-    radial-gradient(circle at 50% 118%, rgba(10, 34, 70, 0.55) 0%, transparent 52%);
+  background-image: radial-gradient(circle at 15% -10%, rgba(212, 251, 46, 0.05) 0%, transparent 42%),
+    radial-gradient(circle at 100% 4%, rgba(255, 255, 255, 0.025) 0%, transparent 44%),
+    radial-gradient(circle at 50% 118%, rgba(255, 255, 255, 0.018) 0%, transparent 50%);
   background-attachment: fixed;
 }
 
@@ -240,7 +239,7 @@ p {
   background: var(--accent-gradient);
   color: var(--accent-contrast);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset,
-    0 12px 26px -6px rgba(0, 5, 16, 0.7), 0 2px 5px rgba(0, 0, 0, 0.4);
+    0 12px 26px -6px rgba(0, 0, 0, 0.7), 0 2px 5px rgba(0, 0, 0, 0.4);
 }
 /* Brillo sutil que recorre el botón al pasar el cursor: sensación táctil,
    sin necesitar más marcado que el propio botón. */
@@ -259,12 +258,12 @@ p {
 }
 .btn-primary:hover {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset,
-    0 16px 34px -8px rgba(0, 5, 16, 0.78), 0 2px 5px rgba(0, 0, 0, 0.4);
+    0 16px 34px -8px rgba(0, 0, 0, 0.78), 0 2px 5px rgba(0, 0, 0, 0.4);
   transform: translateY(-1px);
 }
 .btn-primary:active {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 -1px 0 rgba(0, 0, 0, 0.22) inset,
-    0 5px 12px -3px rgba(0, 5, 16, 0.6);
+    0 5px 12px -3px rgba(0, 0, 0, 0.6);
 }
 
 .btn-ghost {
@@ -282,14 +281,14 @@ p {
 .btn-danger {
   background: linear-gradient(160deg, #f5695f, #d43d33);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -4px rgba(0, 5, 16, 0.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -4px rgba(0, 0, 0, 0.7);
 }
 .btn-danger:hover {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset, 0 12px 26px -6px rgba(0, 5, 16, 0.78);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset, 0 12px 26px -6px rgba(0, 0, 0, 0.78);
   transform: translateY(-1px);
 }
 .btn-danger:active {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 4px 10px -2px rgba(0, 5, 16, 0.62);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 4px 10px -2px rgba(0, 0, 0, 0.62);
 }
 
 .btn-success-state {
@@ -399,7 +398,7 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(0, 11, 31, 0.86);
+  background: rgba(8, 8, 8, 0.86);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border-bottom: 1px solid var(--border-soft);
@@ -653,7 +652,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 6, 18, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   animation: nav-pill-in var(--dur-slow) var(--ease-premium);
 }
 
@@ -790,7 +789,7 @@ button:focus-visible {
   min-height: 54px;
   font-size: 16px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 16px 34px -8px rgba(0, 5, 16, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
+    0 16px 34px -8px rgba(0, 0, 0, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 
 /* ---------- Modal de venta rápida: layout de dos columnas en desktop ----------
@@ -1107,9 +1106,8 @@ tbody tr:active {
   padding: 32px 20px;
   padding-top: max(32px, env(safe-area-inset-top));
   padding-bottom: max(32px, env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse 900px 540px at 50% -8%, rgba(216, 172, 82, 0.11) 0%, transparent 60%),
-    radial-gradient(circle at 106% 10%, rgba(143, 179, 220, 0.06) 0%, transparent 42%),
-    radial-gradient(circle at 50% -16%, #0a2246 0%, var(--bg) 62%);
+  background: radial-gradient(ellipse 900px 540px at 50% -8%, rgba(212, 251, 46, 0.08) 0%, transparent 58%),
+    radial-gradient(circle at 50% -16%, #1d1d1d 0%, var(--bg) 62%);
   position: relative;
   overflow: hidden;
 }
@@ -1117,7 +1115,7 @@ tbody tr:active {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 8% 112%, rgba(216, 172, 82, 0.09), transparent 46%),
+  background: radial-gradient(circle at 8% 112%, rgba(212, 251, 46, 0.07), transparent 46%),
     radial-gradient(circle at 102% 102%, rgba(0, 0, 0, 0.55), transparent 40%);
   pointer-events: none;
 }
@@ -1175,11 +1173,11 @@ tbody tr:active {
   min-height: 54px;
   font-size: 16px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 16px 34px -8px rgba(0, 5, 16, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
+    0 16px 34px -8px rgba(0, 0, 0, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 .login-box .btn-primary:hover {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 20px 42px -10px rgba(0, 5, 16, 0.82), 0 4px 10px rgba(0, 0, 0, 0.42);
+    0 20px 42px -10px rgba(0, 0, 0, 0.82), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 .login-links {
   text-align: center;
@@ -1361,7 +1359,7 @@ tbody tr:active {
 #loading-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 11, 31, 0.82);
+  background: rgba(8, 8, 8, 0.82);
   backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;
@@ -1540,7 +1538,7 @@ tbody tr:active {
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px -6px rgba(0, 6, 18, 0.8);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px -6px rgba(0, 0, 0, 0.8);
   }
   .sidebar-nav {
     display: flex;
@@ -1582,7 +1580,7 @@ tbody tr:active {
     font-weight: 700;
   }
   .sidebar-nav .nav-item.active::before {
-    border-color: rgba(216, 172, 82, 0.4);
+    border-color: rgba(212, 251, 46, 0.4);
     box-shadow: var(--shadow-glow);
   }
   .sidebar-footer {
@@ -2146,7 +2144,7 @@ tbody tr:active {
   animation: card-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 .dash-hero {
-  border-color: rgba(216, 172, 82, 0.28);
+  border-color: rgba(212, 251, 46, 0.28);
 }
 .dash-hero::before {
   content: "";
@@ -2155,7 +2153,7 @@ tbody tr:active {
   right: -24%;
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(216, 172, 82, 0.13), transparent 68%);
+  background: radial-gradient(circle, rgba(212, 251, 46, 0.13), transparent 68%);
   pointer-events: none;
 }
 .dash-hero-label {
@@ -2260,25 +2258,25 @@ tbody tr:active {
   cursor: pointer;
   text-align: left;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -2px 0 rgba(0, 0, 0, 0.16) inset,
-    0 14px 30px -7px rgba(0, 5, 16, 0.72), 0 3px 8px rgba(0, 0, 0, 0.4);
+    0 14px 30px -7px rgba(0, 0, 0, 0.72), 0 3px 8px rgba(0, 0, 0, 0.4);
   transition: transform var(--dur-fast) var(--ease-press), box-shadow var(--dur-base) var(--ease-premium);
 }
 .dash-quick-action:hover {
   transform: translateY(-1px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.16) inset,
-    0 18px 38px -9px rgba(0, 5, 16, 0.78), 0 3px 8px rgba(0, 0, 0, 0.4);
+    0 18px 38px -9px rgba(0, 0, 0, 0.78), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 .dash-quick-action:active {
   transform: scale(0.98) translateY(1px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset, 0 -1px 0 rgba(0, 0, 0, 0.2) inset,
-    0 6px 14px -3px rgba(0, 5, 16, 0.62);
+    0 6px 14px -3px rgba(0, 0, 0, 0.62);
 }
 .dash-quick-action-icon {
   width: 42px;
   height: 42px;
   flex-shrink: 0;
   border-radius: var(--radius-md);
-  background: rgba(0, 11, 31, 0.18);
+  background: rgba(8, 8, 8, 0.18);
   color: var(--accent-contrast);
   display: flex;
   align-items: center;
@@ -2444,7 +2442,7 @@ tbody tr:active {
 /* Guardada: un destello corto y vuelve a la normalidad. */
 .vr-chip-listo {
   border-color: var(--accent);
-  background: linear-gradient(160deg, rgba(216, 172, 82, 0.22), var(--bg-elevated));
+  background: linear-gradient(160deg, rgba(212, 251, 46, 0.22), var(--bg-elevated));
   animation: vr-latido var(--dur-slow, 420ms) var(--ease-premium, ease);
 }
 @keyframes vr-latido {
@@ -2661,10 +2659,10 @@ tbody tr:active {
 .regla-dorada {
   content: "";
   display: block;
-  width: 108px;
-  height: 9px;
-  margin-top: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='9' viewBox='0 0 108 9'%3E%3Cg fill='none' stroke='%23d8ac52' stroke-width='1'%3E%3Cpath d='M0 4.5h44M64 4.5h44'/%3E%3Cpath d='M54 1 57 4.5 54 8 51 4.5z' fill='%23d8ac52' stroke='none'/%3E%3Cpath d='M46 4.5h2M60 4.5h2'/%3E%3C/g%3E%3C/svg%3E") left center / 108px 9px no-repeat;
+  width: 96px;
+  height: 10px;
+  margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='10' viewBox='0 0 96 10' preserveAspectRatio='none'%3E%3Cpath d='M1 7.4 C 22 4.6, 54 3.2, 95 1.6 L 95 5.4 C 56 7.2, 24 8.6, 1 9.6 Z' fill='%23d4fb2e'/%3E%3C/svg%3E") left center / 96px 10px no-repeat;
 }
 
 /* ---------- Las cifras, en voz de rótulo ---------- */
@@ -2764,4 +2762,11 @@ a {
    casa, y sin que la barra inferior se lo coma. */
 .dash-quick-action {
   margin-bottom: 8px;
+}
+
+/* El subtítulo pertenece a su titular: va pegado, no flotando a media
+   distancia entre dos bloques. Más aire arriba del titular que abajo. */
+.dash-section-title + .field-help {
+  margin-top: -6px;
+  margin-bottom: 14px;
 }
