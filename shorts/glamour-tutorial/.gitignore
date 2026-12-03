@@ -1,1 +1,5 @@
 out/
+# Voz clonada del dueño: el repo es público, no se sube (está en su Drive privado)
+audio/voz_mia/
+audio/mezcla_mi_voz.wav
+*_mi_voz*.mp4
