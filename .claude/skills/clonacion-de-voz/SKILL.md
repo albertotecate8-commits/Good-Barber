@@ -137,7 +137,9 @@ python qwen-tts-demo.py --model Qwen/Qwen3-TTS-12Hz-1.7B --port 8000
 
 ## Notas de lo que ya se probó en este proyecto (dic 2026)
 
-- **Desde Claude Code en la nube, Hugging Face está bloqueado** por la red del entorno: las demos de Chatterbox no se pueden usar desde aquí (sí desde el iPhone).
+- **Chatterbox local ya funciona en Claude Code en la nube** (gratis, en CPU): se permitieron `huggingface.co` y `us.aws.cdn.hf.co` en el entorno «Glamour Studio Web App». Guía, programas y ajustes que mejor funcionaron: `shorts/voz-clonada/README.md`. Las demos web (Spaces) siguen sin abrirse desde aquí; desde el iPhone sí.
+- **El repositorio Good-Barber es PÚBLICO**: nunca subir la grabación de la voz ni audios clonados al repo. La referencia y las pruebas están en el Drive del dueño, carpeta «MI VOZ (privado)».
+- Antes de clonar, confirmar de quién es la voz (regla de oro), aunque el usuario ya lo haya dicho, si el contenido del audio hace dudar.
 - **Voces gratis de Microsoft (Edge TTS)**: Jorge y Dalia (México) y Brian/Andrew/Ava (multilingües). Al cliente le sonaron "muy IA", y las multilingües leen «Afore» como palabra en inglés.
 - **Piper (local, gratis)** sí pronuncia «a-FÓ-re PRO» (se verificó con sus fonemas), pero suena robótico.
 - **ElevenLabs (cuenta conectada del cliente)**: voz «Diego – Cálido, Natural, Claro» (`iKVy5pslTv9psldEFn41`) para Afore Pro; voz femenina mexicana para Glamour Studio. Los audios se descargan de `elevenlabsusercontent.com` (ya agregado a los sitios permitidos del entorno). Cada línea genera 2 versiones por defecto y cuesta ~1 crédito por carácter por versión (~1 centavo de dólar por crédito).

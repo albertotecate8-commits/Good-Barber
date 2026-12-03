@@ -60,7 +60,8 @@ Chatterbox usa los primeros 6 s para el estilo y los primeros 10 s para el timbr
 | Audio | Parecido |
 |---|---|
 | Voz real, otro tramo de la misma grabación | 0.88 – 0.93 |
-| Voz clonada (mejores tomas) | ~0.55 – 0.70 |
+| Voz clonada (mejores tomas, cfg 0.3 / exag 0.6) | 0.57 – 0.73 |
+| Voz clonada (primeras pruebas, ajustes por defecto) | 0.48 – 0.63 |
 | Otra voz de mujer (Ingrid, ElevenLabs) | 0.43 |
 | Voz de hombre (Diego, ElevenLabs) | 0.05 |
 
