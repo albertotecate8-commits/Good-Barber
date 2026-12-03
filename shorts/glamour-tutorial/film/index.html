@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Glamour Studio — Cómo cobrar en la app</title>
+<style>
+@font-face { font-family: "Jakarta"; src: url("../fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "PlayfairI"; src: url("../fonts/playfair-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; }
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FBE3E8; font-family: "Jakarta", sans-serif; }
+.a { position: absolute; }
+.pj { font-family: "Jakarta", sans-serif; }
+.pf { font-family: "PlayfairI", serif; font-style: italic; }
+.emo { font-family: "Noto Color Emoji"; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// ============================================================================
+// Glamour Studio — tutorial «Cómo cobrar en la app» (55 s, 1080×1920).
+// Pantallas de la app recreadas con sus colores, tipografías y textos reales
+// (repo glamour-studio-web-app). Todo sale de seek(t); sin estado entre cuadros.
+// Clientas de ejemplo: «Ana Martínez» y «Lupita» (no son datos reales).
+// ============================================================================
+const W = 1080, H = 1920, TOTAL = 55.0;
+const C = { band: "#FBE3E8", bandDeep: "#F6D2DA", bg: "#FFFBF9", white: "#FFFFFF", muted: "#FBEFF1", border: "#F3E2E5", text: "#3A2A30",
+  text2: "#9C8A8F", text2b: "#76646A", accent: "#EF4D73", accentText: "#9E2F57", deep: "#7A1E45", soft: "#FDE7EC", blush: "#F8D7DF", success: "#4F8A64", successBg: "#E5F3EA" };
+const SH = { card: "0 10px 28px -18px rgba(122,30,69,0.28), 0 2px 6px -4px rgba(122,30,69,0.10)", accent: "0 12px 24px -10px rgba(239,77,115,0.65)", sheet: "0 -12px 30px -24px rgba(122,30,69,0.35)" };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (x) => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
+const expoOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x)));
+const backOut = (x) => { x = clamp(x); const s = 1.6; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+function spring(t, f = 2.2, z = 0.6) { if (t <= 0) return 0; const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function div(p, s = {}, cls = "a") {
+  const d = document.createElement("div"); d.className = cls;
+  for (const [k, v] of Object.entries(s)) d.style[k] = typeof v === "number" && !["opacity", "zIndex", "fontWeight", "flex", "lineHeight"].includes(k) ? v + "px" : v;
+  p.appendChild(d); return d;
+}
+function txt(p, s, style, cls = "a pj") { const d = div(p, { whiteSpace: "nowrap", ...style }, cls); d.textContent = s; return d; }
+const typed = (s, t, t0, cps = 9) => s.slice(0, clamp(Math.floor((t - t0) * cps), 0, s.length));
+const caret = (t) => (Math.floor(t * 2.2) % 2 ? "" : "|");
+
+// ---------------------------------------------------------------- íconos ----
+const ICON = {
+  cal: (c = C.accent, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  users: (c = C.accent, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M3.5 19c.6-3.4 3-5 5.5-5s4.9 1.6 5.5 5M14.5 14.3c2.6-.4 5.2 1 5.8 4.7"/></svg>`,
+  home: (c = C.accent, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4Z"/></svg>`,
+  dots: (c = C.text2b, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`,
+  spark: (c = C.accent, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z"/></svg>`,
+  back: (c = C.text, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><path d="M20 6H9l-5 6 5 6h11Z"/><path d="m11 9 6 6M17 9l-6 6"/></svg>`,
+  check: (c = "#fff", s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>`,
+  scissors: (c = C.accent, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4 20 17M8.2 15.6 20 7"/></svg>`,
+  wallet: (c = C.accent, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2.5M3 9h18"/></svg>`,
+};
+function svg(p, x, y, html, extra = {}) { const d = div(p, { left: x, top: y, ...extra }); d.innerHTML = html; return d; }
+
+// ------------------------------------------------------ piezas de la app ----
+function statusBar(p, dark = false) {
+  txt(p, "5:58", { left: 34, top: 14, fontSize: "16px", fontWeight: 700, color: C.text });
+  svg(p, 300, 16, `<svg width="62" height="14" viewBox="0 0 62 14"><rect x="0" y="8" width="3.5" height="6" rx="1" fill="#3A2A30"/><rect x="5" y="6" width="3.5" height="8" rx="1" fill="#3A2A30"/><rect x="10" y="3" width="3.5" height="11" rx="1" fill="#3A2A30"/><rect x="15" y="0" width="3.5" height="14" rx="1" fill="#3A2A30" opacity=".35"/><rect x="34" y="1" width="25" height="12" rx="3.5" fill="none" stroke="#3A2A30" stroke-width="1.3"/><rect x="36" y="3" width="13" height="8" rx="2" fill="#3A2A30"/></svg>`);
+}
+function appHeader(p) {
+  const g = div(p, { left: 21, top: 66, width: 44, height: 44, borderRadius: 22, background: C.white, boxShadow: SH.card });
+  txt(g, "G", { left: 0, top: 2, width: 44, textAlign: "center", fontSize: "26px", fontWeight: 700, color: C.accent, lineHeight: "40px" }, "a pf");
+  txt(p, "Glamour", { left: 76, top: 70, fontSize: "26px", fontWeight: 700, color: C.deep }, "a pf");
+  const av = div(p, { left: 323, top: 66, width: 46, height: 46, borderRadius: 23, background: "linear-gradient(140deg, #D6336C, #7A1E45)", boxShadow: "0 0 0 3px #fff, " + SH.card });
+  txt(av, "SG", { left: 0, top: 0, width: 46, textAlign: "center", fontSize: "16px", fontWeight: 800, color: "#fff", lineHeight: "46px" });
+}
+function navBar(p, active = "Inicio", pressPlus = 0) {
+  const n = div(p, { left: 17, top: 760, width: 356, height: 70, borderRadius: 35, background: C.white, boxShadow: "0 10px 30px -12px rgba(122,30,69,.35)" });
+  const items = [["Inicio", 47, ICON.home], ["Agenda", 116, ICON.cal], ["Clientas", 247, ICON.users], ["Más", 316, ICON.dots]];
+  items.forEach(([lab, cx, ic]) => {
+    const on = lab === active;
+    if (on) div(n, { left: cx - 28, top: 8, width: 56, height: 34, borderRadius: 17, background: C.soft });
+    svg(n, cx - 12, 13, ic(on ? C.accent : C.text2b, 24));
+    txt(n, lab, { left: cx - 40, top: 46, width: 80, textAlign: "center", fontSize: "12px", fontWeight: on ? 800 : 600, color: on ? C.deep : C.text2b });
+  });
+  const k = 1 - 0.1 * pressPlus;
+  const plus = div(p, { left: 195 - 34, top: 732, width: 68, height: 68, borderRadius: 34, background: C.accent, boxShadow: "0 0 0 6px #fff, " + SH.accent, transform: `scale(${k})` });
+  svg(plus, 21, 21, `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>`);
+}
+
+// pantalla de inicio (antes y después del cobro)
+function home(p, t, { cobrado = false, scrollY = 0, toast = 0, pressPlus = 0, active = "Inicio" } = {}) {
+  div(p, { left: 0, top: 0, width: 390, height: 844, background: C.band });
+  statusBar(p); appHeader(p);
+  const s = div(p, { left: 0, top: -scrollY, width: 390, height: 1400 });
+  txt(s, "MIÉRCOLES, 2 DE DICIEMBRE", { left: 21, top: 128, fontSize: "13px", fontWeight: 800, letterSpacing: "0.12em", color: C.accentText });
+  txt(s, "Hola,", { left: 19, top: 150, fontSize: "38px", fontWeight: 800, color: C.deep, letterSpacing: "-0.02em" });
+  txt(s, "Samantha", { left: 19, top: 190, fontSize: "42px", fontWeight: 700, color: C.deep }, "a pf");
+  txt(s, cobrado ? "Tu primer cobro de hoy ya quedó." : "No tienes citas pendientes hoy.", { left: 21, top: 244, fontSize: "15px", fontWeight: 500, color: C.text2b });
+  [["Agenda", 21, 120, ICON.cal], ["Clientas", 151, 124, ICON.users]].forEach(([l, x, w, ic]) => {
+    const c = div(s, { left: x, top: 282, width: w, height: 48, borderRadius: 24, background: C.white, boxShadow: SH.card });
+    div(c, { left: 6, top: 6, width: 36, height: 36, borderRadius: 18, background: C.soft }); svg(c, 14, 14, ic(C.accent, 20));
+    txt(c, l, { left: 50, top: 13, fontSize: "15px", fontWeight: 700, color: C.text });
+  });
+  div(s, { left: 0, top: 357, width: 390, height: 1100, background: C.bg, borderRadius: "36px 36px 0 0", boxShadow: SH.sheet });
+  const card = div(s, { left: 21, top: 389, width: 348, height: 266, borderRadius: 28, background: "linear-gradient(160deg, #FDE7EC, #FBE3E8)", border: "1.5px solid #F6D2DA", overflow: "hidden" });
+  div(card, { left: 210, top: -30, width: 200, height: 200, borderRadius: 100, background: "rgba(255,255,255,.5)" });
+  const cbtn = div(card, { left: 256, top: 22, width: 66, height: 66, borderRadius: 33, background: C.white, boxShadow: SH.card }); svg(cbtn, 21, 21, ICON.cal(C.accent, 24));
+  txt(card, "Tu día", { left: 23, top: 26, fontSize: "14px", fontWeight: 800, color: C.accentText });
+  txt(card, cobrado ? "1" : "0", { left: 21, top: 46, fontSize: "60px", fontWeight: 800, color: C.deep, letterSpacing: "-0.04em" });
+  txt(card, cobrado ? "cita hoy" : "citas hoy", { left: cobrado ? 58 : 70, top: 86, fontSize: "17px", fontWeight: 600, color: C.text2b });
+  const nc = div(card, { left: 23, top: 133, width: 180, height: 46, borderRadius: 23, background: C.white });
+  div(nc, { left: 6, top: 6, width: 34, height: 34, borderRadius: 17, background: C.soft }); svg(nc, 14, 14, ICON.users(C.accent, 18));
+  txt(nc, cobrado ? "1  clienta nueva" : "0  clientas nuevas", { left: 50, top: 13, fontSize: "14px", fontWeight: 700, color: C.text2b });
+  const rb = div(card, { left: 23, top: 192, width: 302, height: 46, borderRadius: 23, background: C.white, boxShadow: SH.card });
+  svg(rb, 78, 14, ICON.spark(C.accent, 18)); txt(rb, "Registrar servicio", { left: 104, top: 12, fontSize: "15px", fontWeight: 700, color: C.text });
+  txt(s, "Servicios de hoy", { left: 21, top: 684, fontSize: "21px", fontWeight: 800, color: C.deep, letterSpacing: "-0.01em" });
+  if (cobrado) {
+    txt(s, "$250 cobrado", { left: 230, top: 690, width: 140, textAlign: "right", fontSize: "14px", fontWeight: 800, color: C.accentText });
+    const it = div(s, { left: 21, top: 726, width: 348, height: 112, borderRadius: 24, background: C.white, boxShadow: SH.card, transform: `scale(${lerp(0.9, 1, backOut(seg(t, 39.4, 39.9)))})`, opacity: seg(t, 39.3, 39.5) });
+    const tm = div(it, { left: 14, top: 14, width: 78, height: 84, borderRadius: 18, background: C.soft });
+    txt(tm, "5:58 pm", { left: 0, top: 28, width: 78, textAlign: "center", fontSize: "14px", fontWeight: 800, color: C.deep });
+    txt(it, "Lupita", { left: 106, top: 16, fontSize: "16px", fontWeight: 800, color: C.text });
+    txt(it, "Promoción de uñas", { left: 106, top: 40, fontSize: "13.5px", fontWeight: 500, color: C.text2b });
+    txt(it, "$250", { left: 260, top: 15, width: 72, textAlign: "right", fontSize: "17px", fontWeight: 800, color: C.deep });
+    [["Completada", 106, 92], ["Efectivo", 204, 74]].forEach(([l, x, w]) => { const b = div(it, { left: x, top: 70, width: w, height: 26, borderRadius: 13, background: C.successBg }); txt(b, l, { left: 0, top: 5, width: w, textAlign: "center", fontSize: "12px", fontWeight: 700, color: C.success }); });
+  } else {
+    const e = div(s, { left: 21, top: 726, width: 348, height: 112, borderRadius: 24, background: C.white, boxShadow: SH.card });
+    txt(e, "Aún no registras servicios hoy.", { left: 0, top: 44, width: 348, textAlign: "center", fontSize: "14px", fontWeight: 600, color: C.text2 });
+  }
+  navBar(p, active, pressPlus);
+  if (toast > 0) { // aviso «Servicio registrado»
+    const ty = 600 + (1 - backOut(clamp(toast * 3))) * 40, o = clamp(toast * 6) * clamp((1 - toast) * 6);
+    const tb = div(p, { left: 85, top: ty, width: 220, height: 62, borderRadius: 31, background: C.deep, boxShadow: "0 14px 30px -12px rgba(58,42,48,.6)", opacity: o });
+    svg(tb, 20, 21, ICON.check("#9FD3AE", 20)); txt(tb, "Servicio registrado", { left: 50, top: 20, fontSize: "15px", fontWeight: 700, color: "#fff" });
+  }
+}
+
+// inicio de sesión
+function login(p, t) {
+  div(p, { left: 0, top: 0, width: 390, height: 844, background: C.band }); statusBar(p);
+  const lg = div(p, { left: 155, top: 92, width: 80, height: 80, borderRadius: 40, background: C.white, boxShadow: SH.card });
+  txt(lg, "G", { left: 0, top: 6, width: 80, textAlign: "center", fontSize: "46px", fontWeight: 700, color: C.accent, lineHeight: "70px" }, "a pf");
+  txt(p, "Glamour Studio", { left: 0, top: 186, width: 390, textAlign: "center", fontSize: "32px", fontWeight: 700, color: C.deep }, "a pf");
+  txt(p, "Bienvenida de nuevo", { left: 0, top: 232, width: 390, textAlign: "center", fontSize: "15px", fontWeight: 500, color: C.text2b });
+  const sh = div(p, { left: 0, top: 290, width: 390, height: 600, background: C.bg, borderRadius: "36px 36px 0 0", boxShadow: SH.sheet });
+  const tabs = div(sh, { left: 21, top: 32, width: 348, height: 50, borderRadius: 25, background: C.muted });
+  const ta = div(tabs, { left: 4, top: 4, width: 170, height: 42, borderRadius: 21, background: C.white, boxShadow: SH.card });
+  txt(ta, "Iniciar sesión", { left: 0, top: 11, width: 170, textAlign: "center", fontSize: "15px", fontWeight: 800, color: C.deep });
+  txt(tabs, "Crear cuenta", { left: 174, top: 15, width: 170, textAlign: "center", fontSize: "15px", fontWeight: 700, color: C.text2b });
+  const email = "samantha@ejemplo.com", f1 = t > 3.7, f2 = t > 5.45;
+  const fld = (lab, y, val, focus) => {
+    txt(sh, lab, { left: 25, top: y, fontSize: "13px", fontWeight: 800, color: C.text2b });
+    const b = div(sh, { left: 21, top: y + 24, width: 348, height: 52, borderRadius: 16, background: C.white, border: `1.5px solid ${focus ? C.accent : C.border}`, boxShadow: focus ? "0 0 0 4px rgba(239,77,115,.12)" : "none" });
+    txt(b, val, { left: 16, top: 15, fontSize: "16px", fontWeight: 600, color: C.text });
+  };
+  fld("Correo", 108, f1 ? typed(email, t, 3.8, 14) + (t < 5.45 ? caret(t) : "") : "", f1 && !f2);
+  fld("Contraseña", 196, f2 ? "•".repeat(clamp(Math.floor((t - 5.6) * 9), 0, 9)) + (t < 7.2 ? caret(t) : "") : "", f2 && t < 7.2);
+  const press = t > 7.3 && t < 7.55 ? 1 : 0;
+  const btn = div(sh, { left: 21, top: 300, width: 348, height: 56, borderRadius: 28, background: C.accent, boxShadow: SH.accent, transform: `scale(${1 - 0.04 * press})` });
+  txt(btn, t > 7.45 ? "Ingresando..." : "Iniciar sesión", { left: 0, top: 16, width: 348, textAlign: "center", fontSize: "16px", fontWeight: 800, color: "#fff" });
+}
+
+// hoja «Registrar servicio»
+const KEY = (k) => { const i = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "⌫"].indexOf(k); return { x: 23 + (i % 3) * 118 + 54, y: 330 + Math.floor(i / 3) * 66 + 29 }; };
+function priceAt(t) { return t < 15.35 ? "0" : t < 16.35 ? "2" : t < 17.35 ? "25" : "250"; }
+function sheet(p, t, { y = 0, scroll = 0 } = {}) {
+  // fondo atenuado
+  div(p, { left: 0, top: 0, width: 390, height: 844, background: `rgba(58,42,48,${0.28 * (1 - y / 844)})` });
+  const s = div(p, { left: 0, top: 117 + y, width: 390, height: 900, background: C.bg, borderRadius: "36px 36px 0 0", boxShadow: SH.sheet, overflow: "hidden" });
+  const cont = div(s, { left: 0, top: -scroll, width: 390, height: 1500 });
+  txt(cont, "Registrar servicio", { left: 23, top: 34, fontSize: "25px", fontWeight: 800, color: C.deep, letterSpacing: "-0.02em" });
+  const x = div(cont, { left: 322, top: 24, width: 46, height: 46, borderRadius: 23, background: C.white, boxShadow: SH.card });
+  txt(x, "×", { left: 0, top: 6, width: 46, textAlign: "center", fontSize: "26px", fontWeight: 400, color: C.text2b });
+  const L = div(cont, { left: 23, top: 88, width: 167, height: 107, borderRadius: 20, background: C.white, boxShadow: SH.card });
+  txt(L, "Promoción de", { left: 15, top: 20, fontSize: "16px", fontWeight: 800, color: C.text }); txt(L, "uñas", { left: 15, top: 40, fontSize: "16px", fontWeight: 800, color: C.text });
+  txt(L, "Normal $250", { left: 15, top: 70, fontSize: "14px", fontWeight: 600, color: C.text2b });
+  const pr = priceAt(t), bump = backOut(seg(t, [15.35, 16.35, 17.35].filter((v) => t >= v).pop() || 0, ([15.35, 16.35, 17.35].filter((v) => t >= v).pop() || 0) + 0.25));
+  const R = div(cont, { left: 201, top: 88, width: 166, height: 107, borderRadius: 20, background: C.soft, border: `2px solid ${C.accent}`, boxSizing: "border-box" });
+  txt(R, "Precio a cobrar", { left: 0, top: 13, width: 162, textAlign: "center", fontSize: "13px", fontWeight: 800, color: C.accentText });
+  txt(R, "$" + pr, { left: 0, top: 30, width: 162, textAlign: "center", fontSize: "36px", fontWeight: 800, color: C.deep, letterSpacing: "-0.03em", transform: `scale(${pr === "0" ? 1 : 0.85 + 0.15 * bump})` });
+  txt(R, pr === "0" ? "Escríbelo abajo" : "Lista para cobrar", { left: 0, top: 76, width: 162, textAlign: "center", fontSize: "12.5px", fontWeight: 600, color: C.text2b });
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "⌫"].forEach((k, i) => {
+    const kx = 23 + (i % 3) * 118, ky = 213 + Math.floor(i / 3) * 66;
+    const pressed = [["2", 15.25], ["5", 16.25], ["0", 17.25]].some(([kk, tt]) => kk === k && t > tt && t < tt + 0.22);
+    const b = div(cont, { left: kx, top: ky, width: 108, height: 58, borderRadius: 18, background: k === "⌫" ? C.muted : pressed ? C.soft : C.white, boxShadow: SH.card, transform: `scale(${pressed ? 0.94 : 1})` });
+    if (k === "⌫") svg(b, 43, 18, ICON.back(C.text, 22)); else txt(b, k, { left: 0, top: 14, width: 108, textAlign: "center", fontSize: "24px", fontWeight: 800, color: C.text });
+  });
+  const pn = div(cont, { left: 23, top: 481, width: 344, height: 46, borderRadius: 23, background: C.white, boxShadow: SH.card });
+  txt(pn, "Precio normal · $250", { left: 0, top: 13, width: 344, textAlign: "center", fontSize: "15px", fontWeight: 700, color: C.text });
+  // clienta
+  txt(cont, "Clienta (opcional)", { left: 25, top: 548, fontSize: "14px", fontWeight: 800, color: C.text2b });
+  clientaBlock(cont, t, 572);
+  // quién atendió
+  const yq = 572 + clientaH(t) + 22;
+  txt(cont, "Quién atendió", { left: 25, top: yq, fontSize: "14px", fontWeight: 800, color: C.text2b });
+  const qa = div(cont, { left: 23, top: yq + 26, width: 150, height: 44, borderRadius: 22, background: C.deep });
+  txt(qa, "Samantha", { left: 0, top: 12, width: 150, textAlign: "center", fontSize: "14px", fontWeight: 700, color: "#fff" });
+  // forma de pago
+  const yp = yq + 92;
+  txt(cont, "Forma de pago", { left: 25, top: yp, fontSize: "14px", fontWeight: 800, color: C.text2b });
+  const sel = t > 34.9 ? "Efectivo" : t > 34.0 ? "Transferencia" : t > 33.2 ? "Tarjeta" : null;
+  [["Efectivo", 23, 100], ["Tarjeta", 131, 92], ["Transferencia", 231, 136]].forEach(([l, x2, w]) => {
+    const on = sel === l;
+    const b = div(cont, { left: x2, top: yp + 26, width: w, height: 46, borderRadius: 23, background: on ? C.accent : C.white, boxShadow: on ? SH.accent : SH.card, border: on ? "none" : `1.5px solid ${C.border}`, boxSizing: "border-box" });
+    txt(b, l, { left: 0, top: 13, width: w, textAlign: "center", fontSize: "14px", fontWeight: 700, color: on ? "#fff" : C.text });
+  });
+  const tog = div(cont, { left: 23, top: yp + 88, width: 344, height: 44, borderRadius: 22, background: C.muted });
+  const tg = div(tog, { left: 4, top: 4, width: 168, height: 36, borderRadius: 18, background: C.white, boxShadow: SH.card });
+  txt(tg, "Pagó completo", { left: 0, top: 9, width: 168, textAlign: "center", fontSize: "13.5px", fontWeight: 700, color: C.deep });
+  txt(tog, "Dejó anticipo", { left: 172, top: 13, width: 168, textAlign: "center", fontSize: "13.5px", fontWeight: 600, color: C.text2b });
+  // botón fijo abajo
+  const ready = pr !== "0", press = t > 37.95 && t < 38.2 ? 1 : 0;
+  const fb = div(s, { left: 0, top: 590, width: 390, height: 140, background: "linear-gradient(180deg, rgba(255,251,249,0), #FFFBF9 30%)" });
+  const b = div(fb, { left: 23, top: 34, width: 344, height: 58, borderRadius: 29, background: ready ? C.accent : "#F49AAE", boxShadow: ready ? SH.accent : "none", transform: `scale(${1 - 0.04 * press})` });
+  txt(b, ready ? "Cobrar · $250" : "El precio no puede ser $0", { left: 0, top: 17, width: 344, textAlign: "center", fontSize: "17px", fontWeight: 800, color: "#fff" });
+  return { s, cont };
+}
+// bloque de clienta: buscar «Ana» → elegirla → «Cambiar» → «+ Nueva clienta» → «Lupita»
+const clientaH = (t) => (t < 24.3 ? 46 + 34 : t < 25.6 ? 46 + 112 : t < 27.6 ? 60 : t < 28.7 ? 46 + 34 : 46 + 54 + 34);
+function clientaBlock(p, t, y) {
+  const inp = (yy, val, ph, focus) => {
+    const b = div(p, { left: 23, top: yy, width: 344, height: 46, borderRadius: 16, background: C.muted, border: `1.5px solid ${focus ? C.accent : C.border}`, boxSizing: "border-box" });
+    txt(b, val || ph, { left: 16, top: 12, fontSize: "15px", fontWeight: val ? 600 : 500, color: val ? C.text : C.text2 });
+    return b;
+  };
+  if (t < 25.6) { // buscar
+    const q = t > 23.4 ? typed("Ana", t, 23.4, 5) + (t < 24.4 ? caret(t) : "") : "";
+    inp(y, q, "Buscar por nombre o teléfono", t > 23.0);
+    if (t >= 24.3) { // resultados
+      [["Ana Martínez", 0], ["Ana Sofía Ruiz", 1]].forEach(([n, i]) => {
+        const r = div(p, { left: 23, top: y + 54 + i * 50, width: 344, height: 44, borderRadius: 14, background: C.white, border: `1.5px solid ${C.border}`, boxSizing: "border-box", opacity: seg(t, 24.3 + i * 0.08, 24.45 + i * 0.08), transform: i === 0 && t > 25.35 ? "scale(.97)" : "none" });
+        txt(r, n, { left: 14, top: 11, fontSize: "14px", fontWeight: 700, color: C.text });
+      });
+    } else txt(p, "+ Nueva clienta", { left: 25, top: y + 56, fontSize: "14.5px", fontWeight: 800, color: C.accent });
+  } else if (t < 27.6) { // elegida
+    const b = div(p, { left: 23, top: y, width: 344, height: 52, borderRadius: 16, background: C.soft, border: `1.5px solid ${C.blush}`, boxSizing: "border-box", transform: `scale(${lerp(0.95, 1, backOut(seg(t, 25.6, 25.9)))})` });
+    txt(b, "Ana Martínez", { left: 16, top: 15, fontSize: "15px", fontWeight: 800, color: C.deep });
+    txt(b, "Cambiar", { left: 260, top: 16, fontSize: "13.5px", fontWeight: 800, color: C.accent, transform: t > 26.95 && t < 27.2 ? "scale(.92)" : "none" });
+  } else if (t < 28.7) { // buscar otra vez, con la opción de nueva
+    inp(y, "", "Buscar por nombre o teléfono", false);
+    txt(p, "+ Nueva clienta", { left: 25, top: y + 56, fontSize: "14.5px", fontWeight: 800, color: C.accent, transform: t > 28.35 && t < 28.6 ? "scale(.94)" : "none" });
+  } else { // nueva clienta
+    inp(y, typed("Lupita", t, 29.2, 6) + (t < 30.6 ? caret(t) : ""), "Nombre de la clienta", true);
+    inp(y + 54, "", "Teléfono (opcional)", false);
+    txt(p, "Buscar clienta existente", { left: 25, top: y + 110, fontSize: "13.5px", fontWeight: 700, color: C.text2b });
+  }
+}
+
+// «Más» y «Corte»
+function masMenu(p, t, y) {
+  div(p, { left: 0, top: 0, width: 390, height: 844, background: `rgba(58,42,48,${0.28 * (1 - y / 500)})` });
+  const s = div(p, { left: 0, top: 470 + y, width: 390, height: 400, background: C.bg, borderRadius: "36px 36px 0 0", boxShadow: SH.sheet });
+  txt(s, "Más", { left: 25, top: 26, fontSize: "22px", fontWeight: 800, color: C.deep });
+  [["Corte", ICON.scissors], ["Pagos", ICON.wallet], ["Clientas", ICON.users]].forEach(([l, ic], i) => {
+    const pressed = i === 0 && t > 44.5 && t < 44.75;
+    const r = div(s, { left: 21, top: 70 + i * 64, width: 348, height: 54, borderRadius: 18, background: pressed ? C.soft : C.white, boxShadow: SH.card });
+    div(r, { left: 10, top: 9, width: 36, height: 36, borderRadius: 18, background: C.soft }); svg(r, 18, 16, ic(C.accent, 20));
+    txt(r, l, { left: 58, top: 16, fontSize: "15.5px", fontWeight: 700, color: C.text });
+    txt(r, "›", { left: 320, top: 10, fontSize: "24px", fontWeight: 500, color: C.text2 });
+  });
+}
+function corte(p, t) {
+  div(p, { left: 0, top: 0, width: 390, height: 844, background: C.band }); statusBar(p); appHeader(p);
+  const tab = t > 47.6 ? "Esta semana" : "Hoy";
+  [["Hoy", 21, 64], ["Esta semana", 94, 122], ["Semana pasada", 225, 144]].forEach(([l, x, w]) => {
+    const on = l === tab, pressed = l === "Esta semana" && t > 47.45 && t < 47.7;
+    const b = div(p, { left: x, top: 126, width: w, height: 46, borderRadius: 23, background: on ? C.accent : C.white, boxShadow: on ? SH.accent : SH.card, transform: `scale(${pressed ? 0.94 : 1})` });
+    txt(b, l, { left: 0, top: 13, width: w, textAlign: "center", fontSize: "14.5px", fontWeight: 700, color: on ? "#fff" : C.text2b });
+  });
+  const s = div(p, { left: 0, top: 192, width: 390, height: 700, background: C.bg, borderRadius: "36px 36px 0 0", boxShadow: SH.sheet });
+  txt(s, "Tu", { left: 21, top: 30, fontSize: "36px", fontWeight: 800, color: C.deep, letterSpacing: "-0.02em" });
+  txt(s, "corte", { left: 21, top: 70, fontSize: "36px", fontWeight: 500, color: C.accentText });
+  txt(s, tab === "Hoy" ? "Samantha · mié 2 de dic" : "Samantha · 30 nov – 5 dic", { left: 21, top: 122, fontSize: "14.5px", fontWeight: 500, color: C.text2b });
+  const card = div(s, { left: 21, top: 160, width: 348, height: 304, borderRadius: 28, background: C.soft, border: "1.5px solid #F6D2DA" });
+  txt(card, "Cobrado por servicios de Samantha", { left: 22, top: 26, fontSize: "14px", fontWeight: 800, color: C.accentText });
+  txt(card, "$250", { left: 20, top: 48, fontSize: "46px", fontWeight: 800, color: C.deep, letterSpacing: "-0.03em" });
+  [["Samantha (50%)", 22], ["Glamour Studio (50%)", 182]].forEach(([l, x], i) => {
+    const b = div(card, { left: x, top: 122, width: 146, height: 104, borderRadius: 22, background: C.white, transform: `scale(${lerp(0.9, 1, backOut(seg(t, 45.6 + i * 0.15, 46.0 + i * 0.15)))})` });
+    const parts = l.split(" (");
+    txt(b, parts[0], { left: 14, top: 14, fontSize: "13.5px", fontWeight: 700, color: C.text });
+    txt(b, "(" + parts[1], { left: 14, top: 32, fontSize: "13.5px", fontWeight: 700, color: C.text });
+    txt(b, "$125", { left: 14, top: 56, fontSize: "26px", fontWeight: 800, color: C.deep });
+  });
+  txt(card, "1 cobro. Solo cuenta lo cobrado.", { left: 22, top: 244, fontSize: "13.5px", fontWeight: 500, color: C.text2b });
+  txt(s, "Detalle", { left: 21, top: 488, fontSize: "21px", fontWeight: 800, color: C.deep });
+  const d = div(s, { left: 21, top: 524, width: 348, height: 64, borderRadius: 20, background: C.white, boxShadow: SH.card });
+  txt(d, "Lupita · Promoción de uñas", { left: 16, top: 21, fontSize: "14.5px", fontWeight: 700, color: C.text }); txt(d, "$250", { left: 280, top: 21, fontSize: "15px", fontWeight: 800, color: C.deep });
+  navBar(p, "Más");
+}
+
+// --------------------------------------------------------------- dedo -------
+// llaves: [t, x, y, toque?] en coordenadas del teléfono (390×844)
+const PLUS = [195, 766], MAS = [333, 786];
+const FINGER = [
+  [3.2, 430, 900], [3.45, 195, 425, 3.6], [5.1, 195, 513, 5.35], [6.9, 195, 620, 7.3], [8.0, 300, 900],
+  [10.0, 280, 600], [11.6, PLUS[0], PLUS[1], 12.6], [13.0, 340, 900],
+  [14.6, KEY("2").x + 117, KEY("2").y + 117 + 30], [15.0, KEY("2").x, KEY("2").y + 117, 15.25], [16.0, KEY("5").x, KEY("5").y + 117, 16.25], [17.0, KEY("0").x, KEY("0").y + 117, 17.25], [18.2, 300, 560],
+  [22.6, 150, 0, 23.0], [24.6, 120, 0, 25.4], [26.5, 300, 0, 27.0], [27.9, 90, 0, 28.4], [29.0, 160, 0], [31.4, 330, 900],
+  [32.6, 180, 0, 33.2], [33.6, 300, 0, 34.0], [34.4, 80, 0, 34.9], [36.0, 300, 600],
+  [37.4, 195, 117 + 590 + 34 + 29, 38.0], [39.5, 330, 900],
+  [42.3, MAS[0], MAS[1], 43.0], [44.1, 120, 470 + 70 + 27, 44.6], [46.4, 155, 149, 47.5], [49.5, 360, 1000],
+];
+// en la parte de clienta y pago el «y» depende del desplazamiento de la hoja
+const SCROLL = (t) => (t < 22 ? 0 : t < 32 ? 400 * ease(seg(t, 22.0, 22.6)) : 400 + 110 * ease(seg(t, 32.0, 32.5)));
+function fingerY(k, t) {
+  const [kt, , y] = k;
+  if (kt >= 22.6 && kt < 32) { const base = 117 + 572 - 400; return [base + 23, base + 54 + 22, base + 26, base + 56 + 10][[22.6, 24.6, 26.5, 27.9].indexOf(kt)] ?? (y || 400); }
+  if (kt >= 32.6 && kt < 36) { const yq = 572 + 46 + 54 + 34 + 22, yp = yq + 92; return 117 + yp + 26 + 23 - 510; }
+  return y;
+}
+function finger(p, t) {
+  const K = FINGER.map((k) => [k[0], k[1], fingerY(k, t), k[3]]);
+  if (t < K[0][0] || t > 50.5) return;
+  let x = K[0][1], y = K[0][2];
+  for (let i = 1; i < K.length; i++) { const u = spring(t - K[i][0] + 0.6, 2.0, 0.85); x += (K[i][1] - K[i - 1][1]) * u; y += (K[i][2] - K[i - 1][2]) * u; }
+  let down = 0, ring = -1;
+  K.forEach((k) => { if (k[3] != null) { const d = t - k[3]; if (d > -0.08 && d < 0.14) down = 1 - Math.abs(d - 0.03) / 0.11; if (d >= 0 && d < 0.5) ring = d / 0.5; } });
+  if (ring >= 0) div(p, { left: x - 14 - 30 * ring, top: y - 14 - 30 * ring, width: 28 + 60 * ring, height: 28 + 60 * ring, borderRadius: "50%", border: `3px solid rgba(239,77,115,${0.7 * (1 - ring)})`, boxSizing: "border-box" });
+  const s = 1 - 0.18 * clamp(down);
+  div(p, { left: x - 17, top: y - 17, width: 34, height: 34, borderRadius: 17, background: "rgba(255,255,255,0.92)", border: `3px solid ${C.accent}`, boxSizing: "border-box", boxShadow: "0 6px 14px rgba(122,30,69,.35)", transform: `scale(${s})` });
+}
+
+// ----------------------------------------------------- textos (letreros) ----
+const STEPS = [
+  [3.0, 9.0, "PASO 1", ["Entra con tu correo", "y contraseña"]],
+  [9.0, 14.0, "PASO 2", ["Toca el +"]],
+  [14.0, 22.0, "PASO 3", ["Escribe la cantidad"]],
+  [22.0, 32.0, "PASO 4", ["Busca o agrega a tu", "clienta (opcional)"]],
+  [32.0, 37.0, "PASO 5", ["¿Cómo te pagó?"]],
+  [37.0, 42.0, "PASO 6", ["¡Listo, cobrado!"]],
+  [42.0, 52.0, "PASO 7", ["Revisa tu corte.", "Se hace cada sábado"]],
+];
+function caption(stage, t) {
+  STEPS.forEach(([a, b, step, lines]) => {
+    if (t < a - 0.05 || t > b + 0.05) return;
+    const inn = expoOut(seg(t, a, a + 0.45)), out = seg(t, b - 0.25, b);
+    const g = div(stage, { left: 0, top: 96, width: W, height: 330, opacity: 1 - out, transform: `translateY(${(1 - inn) * 40 - out * 30}px)` });
+    const chip = div(g, { left: (W - 190) / 2, top: 0, width: 190, height: 56, borderRadius: 28, background: C.accent, boxShadow: SH.accent, transform: `scale(${backOut(seg(t, a, a + 0.35))})` });
+    txt(chip, step, { left: 0, top: 14, width: 190, textAlign: "center", fontSize: "25px", fontWeight: 800, color: "#fff", letterSpacing: "0.12em" });
+    lines.forEach((l, i) => {
+      const m = div(g, { left: 30, top: 84 + i * 92, width: W - 60, height: 96, overflow: "hidden" });
+      txt(m, l, { left: 0, top: (1 - expoOut(seg(t, a + 0.1 + i * 0.08, a + 0.5 + i * 0.08))) * 96, width: W - 60, textAlign: "center", fontSize: lines.length > 1 || l.length > 14 ? "70px" : "84px", lineHeight: "92px", fontWeight: 800, color: C.deep, letterSpacing: "-0.02em" });
+    });
+  });
+}
+
+// ----------------------------------------------------- confeti y fondo ------
+function bg(stage, t) {
+  div(stage, { left: 0, top: 0, width: W, height: H, background: "linear-gradient(180deg, #FDEBEF 0%, #FBE3E8 55%, #F8D7DF 100%)" });
+  for (let i = 0; i < 6; i++) { // manchas suaves que flotan
+    const x = 540 + Math.cos(t * 0.25 + i * 1.7) * 420, y = 960 + Math.sin(t * 0.2 + i * 2.3) * 760, r = 260 + 80 * hash(i);
+    div(stage, { left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: "50%", background: i % 2 ? "rgba(239,77,115,0.10)" : "rgba(255,255,255,0.55)", filter: "blur(40px)" });
+  }
+}
+function confetti(stage, t, t0) {
+  const u = t - t0; if (u < 0 || u > 2.2) return;
+  for (let i = 0; i < 46; i++) {
+    const a = -Math.PI / 2 + (hash(i) - 0.5) * 2.2, v = 700 + hash(i + 3) * 900, x = 540 + Math.cos(a) * v * u, y = 1000 + Math.sin(a) * v * u + 900 * u * u;
+    const k = ["💗", "✨", "💅", "🌸"][i % 4];
+    txt(stage, k, { left: x, top: y, fontSize: 34 + 26 * hash(i + 7) + "px", opacity: 1 - u / 2.2, transform: `rotate(${u * 300 * (hash(i) - 0.5)}deg)` }, "a emo");
+  }
+}
+
+// ------------------------------------------------------------ escenas -------
+const PH = { w: 390, h: 844, s: 1.6 }; // teléfono
+function phoneFrame(stage, t, cam) {
+  const sw = PH.w * PH.s, sh = PH.h * PH.s, bz = 14;
+  const fx = (W - sw) / 2, fy = 470;
+  const g = div(stage, { left: 0, top: 0, width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`, transformOrigin: `${W / 2}px ${fy + sh / 2}px` });
+  div(g, { left: fx - bz, top: fy - bz, width: sw + 2 * bz, height: sh + 2 * bz, borderRadius: 74, background: "#2a1d22", boxShadow: "0 50px 90px -30px rgba(122,30,69,.55), inset 0 0 0 2px #4a3940" });
+  const scr = div(g, { left: fx, top: fy, width: sw, height: sh, borderRadius: 62, overflow: "hidden", background: C.band });
+  const inner = div(scr, { left: 0, top: 0, width: PH.w, height: PH.h, transform: `scale(${PH.s})`, transformOrigin: "0 0" });
+  div(scr, { left: sw / 2 - 62, top: 14, width: 124, height: 36, borderRadius: 18, background: "#000" });
+  return inner;
+}
+function camAt(t) { // acercamientos suaves a la parte importante del teléfono
+  const K = [[0, 1, 0, 0], [13.6, 1, 0, 0], [14.4, 1.22, 0, -40], [21.4, 1.22, 0, -40], [22.0, 1, 0, 0], [22.6, 1.18, 0, 120], [31.2, 1.18, 0, 120], [32.0, 1, 0, 0],
+    [32.6, 1.2, 0, 60], [36.4, 1.2, 0, 60], [37.0, 1, 0, 0], [45.2, 1, 0, 0], [46.0, 1.18, 0, 110], [51.0, 1.18, 0, 110], [51.8, 1, 0, 0], [55, 1, 0, 0]];
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const u = ease(seg(t, K[i][0], K[i + 1][0]));
+  return { z: lerp(K[i][1], K[i + 1][1], u), x: lerp(K[i][2], K[i + 1][2], u), y: lerp(K[i][3], K[i + 1][3], u) };
+}
+function intro(stage, t) {
+  const k = backOut(seg(t, 0.2, 0.8)), out = ease(seg(t, 2.55, 3.0));
+  const g = div(stage, { left: 0, top: 0, width: W, height: H, opacity: 1 - out, transform: `translateY(${-out * 120}px)` });
+  const lg = div(g, { left: 540 - 120, top: 560, width: 240, height: 240, borderRadius: 120, background: C.white, boxShadow: "0 30px 60px -24px rgba(122,30,69,.45)", transform: `scale(${k}) rotate(${(1 - k) * -40}deg)` });
+  txt(lg, "G", { left: 0, top: 14, width: 240, textAlign: "center", fontSize: "150px", fontWeight: 700, color: C.accent, lineHeight: "210px" }, "a pf");
+  const m = div(g, { left: 0, top: 850, width: W, height: 150, overflow: "hidden" });
+  txt(m, "Glamour Studio", { left: 0, top: (1 - expoOut(seg(t, 0.55, 1.05))) * 150, width: W, textAlign: "center", fontSize: "116px", fontWeight: 700, color: C.deep }, "a pf");
+  const m2 = div(g, { left: 0, top: 1030, width: W, height: 110, overflow: "hidden" });
+  const l2 = div(m2, { left: 0, top: (1 - expoOut(seg(t, 1.0, 1.5))) * 110, width: W, textAlign: "center", fontSize: "62px", fontWeight: 800, color: C.accent, whiteSpace: "nowrap" }, "a pj");
+  l2.innerHTML = `Cómo cobrar en la app <span class="emo">💅</span>`;
+}
+function outro(stage, t) {
+  const a = 52.0, inn = expoOut(seg(t, a, a + 0.5));
+  const g = div(stage, { left: 0, top: 0, width: W, height: H, opacity: inn });
+  const card = div(g, { left: 80, top: 520, width: W - 160, height: 560, borderRadius: 48, background: C.white, boxShadow: "0 40px 80px -30px rgba(122,30,69,.45)", transform: `scale(${lerp(0.9, 1, backOut(seg(t, a, a + 0.5)))})` });
+  const lines = ["¿Te equivocaste?", "Toca el cobro en", "«Servicios de hoy»", "para corregirlo", "o borrarlo"];
+  lines.forEach((l, i) => txt(card, l, { left: 0, top: 54 + i * 86, width: W - 160, textAlign: "center", fontSize: i === 0 ? "64px" : "54px", fontWeight: 800, color: i === 0 ? C.accent : i === 2 ? C.deep : C.text, opacity: seg(t, a + 0.15 + i * 0.1, a + 0.4 + i * 0.1) }));
+  txt(g, "💕", { left: 0, top: 1110, width: W, textAlign: "center", fontSize: "90px", transform: `scale(${backOut(seg(t, a + 0.7, a + 1.1))})` }, "a emo");
+  const lg = div(g, { left: 540 - 60, top: 1290, width: 120, height: 120, borderRadius: 60, background: C.white, boxShadow: SH.card, transform: `scale(${backOut(seg(t, a + 0.9, a + 1.3))})` });
+  txt(lg, "G", { left: 0, top: 6, width: 120, textAlign: "center", fontSize: "76px", fontWeight: 700, color: C.accent, lineHeight: "106px" }, "a pf");
+  txt(g, "Glamour Studio", { left: 0, top: 1430, width: W, textAlign: "center", fontSize: "70px", fontWeight: 700, color: C.deep, opacity: seg(t, a + 1.1, a + 1.4) }, "a pf");
+}
+function scene(stage, t) {
+  bg(stage, t);
+  if (t < 3.0) intro(stage, t);
+  if (t >= 2.6 && t < 52.4) {
+    const rise = 1 - expoOut(seg(t, 2.6, 3.3)), leave = ease(seg(t, 51.9, 52.4));
+    const cam = camAt(t); cam.y += rise * 1400 + leave * 1500;
+    const p = phoneFrame(stage, t, cam);
+    if (t < 8.1) login(p, t);
+    else if (t < 42.6) {
+      const cobrado = t > 38.9;
+      const sy = cobrado ? 330 * ease(seg(t, 39.2, 39.9)) : 0;
+      home(p, t, { cobrado, scrollY: sy, toast: seg(t, 39.0, 41.6), pressPlus: t > 12.55 && t < 12.8 ? 1 : 0 });
+      if (t > 12.9 && t < 39.0) {
+        const y = t < 38.2 ? (1 - expoOut(seg(t, 12.9, 13.6))) * 844 : ease(seg(t, 38.2, 38.9)) * 844;
+        sheet(p, t, { y, scroll: SCROLL(t) });
+      }
+      if (t < 8.6) { const u = seg(t, 8.1, 8.6); login(div(p, { left: 0, top: 0, width: 390, height: 844, transform: `translateY(${-ease(u) * 844}px)` }), t); }
+    } else if (t < 45.0) {
+      home(p, t, { cobrado: true, scrollY: 330, active: t > 43.0 ? "Más" : "Inicio" });
+      masMenu(p, t, (1 - expoOut(seg(t, 43.2, 43.8))) * 420);
+    } else corte(p, t);
+    if (t >= 44.9 && t < 45.3) { const u = ease(seg(t, 44.9, 45.3)); const cv = div(p, { left: 0, top: 0, width: 390, height: 844, opacity: 1 - u }); home(cv, t, { cobrado: true, scrollY: 330, active: "Más" }); masMenu(cv, t, 0); }
+    finger(p, t);
+  }
+  caption(stage, t);
+  confetti(stage, t, 39.0);
+  if (t >= 52.0) outro(stage, t);
+}
+
+// --------------------------------------------------------------- seek -------
+let ready = null;
+async function seek(t) {
+  if (!ready) ready = (async () => { await document.fonts.ready; await Promise.all(['800 40px "Jakarta"', '600 40px "Jakarta"', 'italic 700 40px "PlayfairI"', '40px "Noto Color Emoji"'].map((f) => document.fonts.load(f, "💅💗✨🌸💕"))); })();
+  await ready;
+  t = clamp(t, 0, TOTAL - 1e-4);
+  const stage = document.getElementById("stage"); stage.innerHTML = "";
+  scene(stage, t);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
+window.seek = seek; window.TOTAL = TOTAL;
+</script>
+</body>
+</html>
