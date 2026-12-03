@@ -2,6 +2,8 @@
 // En móvil solo caben ~4 accesos directos; el resto vive detrás de "Más" para que
 // ninguna sección del admin quede inalcanzable desde el celular.
 
+import { icono } from "./iconos.js";
+
 const MAX_BOTTOM_ITEMS = 4;
 
 // Cierre animado de "Más": añade .closing (dispara overlay-out/sheet-out,
@@ -33,15 +35,14 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
     <div class="app-shell">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <div class="logo-mark">GB</div>
-          GOOD BARBER
+          <img src="assets/img/marca-good-barber.png" alt="Good Barber" class="marca-emblema">
         </div>
         <nav class="sidebar-nav">
           ${navItems
             .map(
               (item) => `
             <button type="button" class="nav-item ${item.id === activeId ? "active" : ""}" data-nav="${item.id}">
-              <span class="nav-icon">${item.icon}</span>
+              <span class="nav-icon">${icono(item.icon)}</span>
               <span>${item.label}</span>
             </button>
           `
@@ -55,11 +56,12 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
 
       <div class="main-column">
         <header class="topbar">
-          <div>
-            <div class="topbar-title">${title}</div>
-            <div class="topbar-sub">${subtitle}</div>
+          <img src="assets/img/nombre-good-barber.png" alt="Good Barber" class="marca-nombre">
+          <div class="topbar-quien">
+            <span class="topbar-sub">${title}</span>
+            <strong class="topbar-title">${subtitle}</strong>
           </div>
-          <button type="button" class="btn btn-ghost btn-icon" id="logout-btn-mobile" aria-label="Cerrar sesión" title="Cerrar sesión">⏻</button>
+          <button type="button" class="btn btn-ghost btn-icon" id="logout-btn-mobile" aria-label="Cerrar sesión" title="Cerrar sesión">${icono("salir", 20)}</button>
         </header>
         <main id="view-content" class="container"></main>
       </div>
@@ -70,7 +72,7 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
         .map(
           (item) => `
         <button type="button" class="nav-item ${item.id === activeId ? "active" : ""}" data-nav="${item.id}">
-          <span class="nav-icon">${item.icon}</span>
+          <span class="nav-icon">${icono(item.icon)}</span>
           <span>${item.label}</span>
         </button>
       `
@@ -79,7 +81,7 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
       ${
         overflowItems.length
           ? `<button type="button" class="nav-item ${overflowActive ? "active" : ""}" id="nav-more-btn">
-              <span class="nav-icon">⋯</span>
+              <span class="nav-icon">${icono("mas")}</span>
               <span>Más</span>
             </button>`
           : ""
@@ -94,8 +96,8 @@ export function mountShell(root, { title, subtitle, navItems, activeId, onNaviga
           ${overflowItems
             .map(
               (item) => `
-            <button type="button" class="card-row w-full" style="background:none;border:0;color:inherit;text-align:left;cursor:pointer" data-nav="${item.id}">
-              <span class="list-item-title">${item.icon} ${item.label}</span>
+            <button type="button" class="card-row w-full hoja-mas-item" data-nav="${item.id}">
+              <span class="nav-icon">${icono(item.icon, 20)}</span><span class="list-item-title">${item.label}</span>
             </button>
           `
             )

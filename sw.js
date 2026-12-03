@@ -5,7 +5,7 @@
 // código viejo indefinidamente aunque hubiera una versión nueva desplegada.
 // Nunca intercepta llamadas a Supabase (auth/datos) para no dar
 // una falsa sensación de "guardado" cuando en realidad no hay red.
-const CACHE_NAME = "goodbarber-shell-v8";
+const CACHE_NAME = "goodbarber-shell-v10";
 const SHELL_ASSETS = [
   "./",
   "index.html",
@@ -34,6 +34,11 @@ const SHELL_ASSETS = [
   "js/push.js",
   "js/push-ui.js",
   "js/venta-rapida.js",
+  "js/iconos.js",
+  "assets/fonts/big-shoulders-display-latin.woff2",
+  "assets/fonts/archivo-latin.woff2",
+  "assets/img/nombre-good-barber.png",
+  "assets/img/marca-good-barber.png",
   "icons/apple-touch-icon.png",
   "icons/icon-512.png",
 ];

@@ -8,15 +8,15 @@ import { borrarImagen } from "./media.js";
 import { tarjetaPushHTML, montarTarjetaPush } from "./push-ui.js";
 
 const NAV_ITEMS = [
-  { id: "dashboard", label: "Dashboard", icon: "📊" },
-  { id: "agenda", label: "Agenda", icon: "🗓️" },
-  { id: "barbers", label: "Barberos", icon: "💈" },
-  { id: "clients", label: "Clientes", icon: "👥" },
-  { id: "services", label: "Servicios", icon: "✂️" },
-  { id: "sales", label: "Ventas", icon: "💵" },
-  { id: "weeks", label: "Semanas", icon: "📅" },
-  { id: "history", label: "Historial", icon: "🗂️" },
-  { id: "settings", label: "Configuración", icon: "⚙️" },
+  { id: "dashboard", label: "Resumen", icon: "resumen" },
+  { id: "agenda", label: "Agenda", icon: "agenda" },
+  { id: "barbers", label: "Barberos", icon: "barberos" },
+  { id: "clients", label: "Clientes", icon: "clientes" },
+  { id: "services", label: "Servicios", icon: "servicios" },
+  { id: "sales", label: "Ventas", icon: "ventas" },
+  { id: "weeks", label: "Semanas", icon: "semanas" },
+  { id: "history", label: "Historial", icon: "historial" },
+  { id: "settings", label: "Configuración", icon: "configuracion" },
 ];
 
 export function adminNavItems() {
@@ -32,7 +32,7 @@ function monthRange() {
 
 // ---------- Dashboard ----------
 export async function renderAdminDashboard(container) {
-  container.innerHTML = `<h2 class="view-title">Dashboard</h2><div class="text-center mt-16"><div class="spinner" style="margin:auto"></div></div>`;
+  container.innerHTML = `<h2 class="view-title">Resumen</h2><div class="text-center mt-16"><div class="spinner" style="margin:auto"></div></div>`;
   try {
     const barbers = await data.listBarbers();
     const today = todayISO();
@@ -61,23 +61,25 @@ export async function renderAdminDashboard(container) {
     container.innerHTML = `
       <div class="dashboard-view">
         <div class="dash-header">
-          <h2 class="view-title">Dashboard</h2>
+          <h2 class="view-title">Resumen</h2>
           <p class="view-sub">${formatDateText(new Date())}</p>
         </div>
 
         <div class="card dash-hero">
           <div class="dash-hero-label">Ventas de hoy</div>
           <div class="dash-hero-value" id="dash-today-total">${formatCents(0)}</div>
+          <div class="regla-dorada"></div>
           <div class="dash-hero-sub">${todayRecords.length} servicio${todayRecords.length === 1 ? "" : "s"} registrado${todayRecords.length === 1 ? "" : "s"} hoy</div>
         </div>
 
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-label">Ventas de la semana</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
-          <div class="stat-box"><div class="stat-label">Ventas del mes</div><div class="stat-value" id="dash-month-total">${formatCents(0)}</div></div>
-          <div class="stat-box"><div class="stat-label">Servicios (semana)</div><div class="stat-value" id="dash-week-count">0</div></div>
+          <div class="stat-box"><div class="stat-label">Semana</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
+          <div class="stat-box"><div class="stat-label">Mes</div><div class="stat-value" id="dash-month-total">${formatCents(0)}</div></div>
+          <div class="stat-box"><div class="stat-label">Servicios</div><div class="stat-value" id="dash-week-count">0</div></div>
         </div>
 
-        <h3 class="dash-section-title mt-16">Rendimiento por barbero — semana actual</h3>
+        <h3 class="dash-section-title mt-16">Por barbero</h3>
+        <p class="field-help">Semana actual</p>
         <div class="card card-flush dash-perf-list">
           ${
             perBarber.length
@@ -144,7 +146,7 @@ export async function renderAdminBarbers(container) {
             </div>
             <p class="text-muted mt-8">${escapeHtml(b.profiles?.email || "")}</p>
             <div class="stat-grid mt-16">
-              <div class="stat-box"><div class="stat-label">Servicios (semana)</div><div class="stat-value">${records.length}</div></div>
+              <div class="stat-box"><div class="stat-label">Servicios</div><div class="stat-value">${records.length}</div></div>
               <div class="stat-box"><div class="stat-label">Ventas (semana)</div><div class="stat-value">${formatCents(total)}</div></div>
               <div class="stat-box"><div class="stat-label">Promedio/servicio</div><div class="stat-value">${formatCents(avg)}</div></div>
               <div class="stat-box"><div class="stat-label">Reparto</div><div class="stat-value">${b.default_percentage}%</div></div>

@@ -16,6 +16,7 @@
 import * as data from "./data.js";
 import { toast, friendlyError, escapeHtml } from "./ui.js";
 import { formatCents } from "./money.js";
+import { icono } from "./iconos.js";
 
 // Cuánto se queda en pantalla el «Deshacer» antes de desaparecer.
 const SEGUNDOS_PARA_DESHACER = 8;
@@ -24,7 +25,7 @@ export function barraVentaRapidaHTML() {
   return `
     <div class="vr-barra" id="vr-barra" hidden>
       <div class="vr-cabecera">
-        <span class="vr-titulo">💵 Venta rápida</span>
+        <span class="vr-titulo">${icono("ventas", 15)} Venta rápida</span>
         <span class="vr-total">Hoy <strong id="vr-total">$0.00</strong></span>
       </div>
       <div class="vr-chips" id="vr-chips" role="group" aria-label="Registrar una venta con un toque"></div>

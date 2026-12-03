@@ -13,42 +13,49 @@
 ========================================================= */
 
 :root {
-  /* ---- Superficies (profundidad por capas) ---- */
-  --bg: #07080b;
-  --bg-elevated: #121319;
-  --bg-card: #171922;
-  --bg-card-2: #1e212b;
-  --bg-input: #0d0e13;
-  --border: #292d38;
-  --border-soft: #1c1f28;
-  --border-strong: #3c4252;
+  /* ---- Superficies: el azul marino del rótulo, en capas ----
+     Muestreado del logotipo: el fondo va de #000D1A a #00183C y el dominante
+     es #001635. De ahí sale toda la escala; no es un azul elegido a ojo. ---- */
+  --bg: #000b1f;
+  --bg-elevated: #03142e;
+  --bg-card: #061a38;
+  --bg-card-2: #0a2246;
+  --bg-input: #00081a;
+  --border: #15325e;
+  --border-soft: #0c2546;
+  --border-strong: #214884;
 
   /* ---- Texto ---- */
-  --text: #f6f7f9;
-  --text-muted: #9aa1ad;
+  --text: #f3f6fb;
+  /* Teñido del propio azul, nunca gris: sobre una superficie de color, un
+     gris neutro se ve sucio. 9.1:1 sobre --bg. */
+  --text-muted: #9fb2ce;
   /* Antes #626975: solo 3.2-3.6:1 sobre --bg/--bg-elevated/--bg-card, por
      debajo del mínimo WCAG AA (4.5:1) para texto normal — y este color se
      usa en texto con información real (labels del login, etiquetas de
      nav, código de cita, reparto del dashboard), no solo decorativo.
      Aclarado a #7c8390: ≥4.5:1 en las tres superficies. */
-  --text-faint: #7c8390;
+  --text-faint: #8098bc;   /* 6.7:1 sobre --bg, 5.4:1 sobre --bg-card-2 */
 
   /* ---- Acento dorado champagne (identidad principal, uso moderado) ---- */
-  --accent: #d4a24e;
-  --accent-strong: #eec988;
-  --accent-soft: rgba(212, 162, 78, 0.14);
-  --accent-soft-2: rgba(212, 162, 78, 0.08);
-  --accent-contrast: #17130a;
-  --accent-gradient: linear-gradient(160deg, #f0cd8e 0%, #d4a24e 46%, #b3812f 100%);
+  /* El dorado también sale del rótulo: #A9821E en el cuerpo de la letra,
+     #DEBA60 en el relieve. --accent queda entre los dos. */
+  --accent: #d8ac52;
+  --accent-strong: #efd08a;
+  --accent-deep: #a9821e;
+  --accent-soft: rgba(216, 172, 82, 0.15);
+  --accent-soft-2: rgba(216, 172, 82, 0.08);
+  --accent-contrast: #000b1f;   /* 9.3:1 sobre el dorado */
+  --accent-gradient: linear-gradient(160deg, #efd08a 0%, #d8ac52 48%, #a9821e 100%);
 
   /* ---- Acento frío secundario: apoyo muy sutil para dar contraste de
      temperatura a la profundidad (fondos ambientales, resplandores
      alternos). Nunca sustituye al dorado como color de acción. ---- */
-  --accent-cool: #7fa4c9;
-  --accent-cool-strong: #a8c5e2;
-  --accent-cool-soft: rgba(127, 164, 201, 0.1);
-  --accent-cool-soft-2: rgba(127, 164, 201, 0.05);
-  --accent-cool-contrast: #0b1116;
+  --accent-cool: #8fb3dc;
+  --accent-cool-strong: #b6d0ee;
+  --accent-cool-soft: rgba(143, 179, 220, 0.1);
+  --accent-cool-soft-2: rgba(143, 179, 220, 0.05);
+  --accent-cool-contrast: #00081a;
 
   /* ---- Estado ---- */
   --success: #35c780;
@@ -61,9 +68,9 @@
   --info-bg: rgba(90, 169, 230, 0.14);
 
   /* ---- Superficie "glass" discreta (paneles flotantes: toasts, modales) ---- */
-  --glass-bg: rgba(20, 22, 30, 0.74);
-  --glass-bg-strong: rgba(19, 21, 28, 0.9);
-  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-bg: rgba(5, 23, 51, 0.78);
+  --glass-bg-strong: rgba(3, 18, 42, 0.92);
+  --glass-border: rgba(216, 172, 82, 0.14);
   --glass-blur: 18px;
 
   /* ---- Radios (premium, más redondeados en superficies grandes) ---- */
@@ -78,8 +85,11 @@
   --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 16px 42px rgba(0, 0, 0, 0.46), 0 3px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 30px 72px rgba(0, 0, 0, 0.56), 0 6px 18px rgba(0, 0, 0, 0.46);
-  --shadow-glow: 0 0 0 1px rgba(212, 162, 78, 0.35), 0 8px 24px rgba(212, 162, 78, 0.18);
-  --shadow-glow-cool: 0 0 0 1px rgba(127, 164, 201, 0.26), 0 8px 22px rgba(127, 164, 201, 0.13);
+  /* Elevación del dorado: sombra con desplazamiento y desenfoque, como la
+     que proyecta un objeto. Antes era un halo de cero desplazamiento, que no
+     es profundidad sino adorno. El contorno se declara aparte, con borde. */
+  --shadow-glow: 0 10px 26px -8px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.5);
+  --shadow-glow-cool: 0 10px 24px -8px rgba(0, 0, 0, 0.66), 0 2px 5px rgba(0, 0, 0, 0.45);
   --inset-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.055);
   --inset-hairline-strong: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
@@ -87,12 +97,18 @@
   --nav-height: 64px;
   --sidebar-width: 252px;
   --header-height: 64px;
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Condensada y de rótulo, como la del letrero de la barbería. Se usa para
+     titulares, cifras de dinero y etiquetas de sección; nunca para texto
+     corrido, que es trabajo de la otra. */
+  --font-display: "Big Shoulders Display", "Archivo", sans-serif;
 
   /* ---- Movimiento ---- */
   --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Desaceleración exponencial. Antes rebotaba (1.56 de sobrepaso), que
+     envejece mal y no se parece a nada físico. */
+  --ease-elastic: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 340ms;
@@ -135,9 +151,9 @@ body {
    sutil en la esquina opuesta y grano casi imperceptible — para que el
    negro profundo tenga volumen real sin distraer del contenido. */
 body {
-  background-image: radial-gradient(circle at 15% -10%, rgba(212, 162, 78, 0.055) 0%, transparent 42%),
-    radial-gradient(circle at 100% 6%, rgba(127, 164, 201, 0.035) 0%, transparent 40%),
-    radial-gradient(circle at 50% 120%, rgba(255, 255, 255, 0.02) 0%, transparent 46%);
+  background-image: radial-gradient(circle at 15% -10%, rgba(216, 172, 82, 0.07) 0%, transparent 44%),
+    radial-gradient(circle at 100% 4%, rgba(33, 72, 132, 0.3) 0%, transparent 46%),
+    radial-gradient(circle at 50% 118%, rgba(10, 34, 70, 0.55) 0%, transparent 52%);
   background-attachment: fixed;
 }
 
@@ -224,7 +240,7 @@ p {
   background: var(--accent-gradient);
   color: var(--accent-contrast);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset,
-    0 12px 26px rgba(212, 162, 78, 0.24), 0 2px 5px rgba(0, 0, 0, 0.32);
+    0 12px 26px -6px rgba(0, 5, 16, 0.7), 0 2px 5px rgba(0, 0, 0, 0.4);
 }
 /* Brillo sutil que recorre el botón al pasar el cursor: sensación táctil,
    sin necesitar más marcado que el propio botón. */
@@ -243,12 +259,12 @@ p {
 }
 .btn-primary:hover {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset,
-    0 16px 34px rgba(212, 162, 78, 0.32), 0 2px 5px rgba(0, 0, 0, 0.32);
+    0 16px 34px -8px rgba(0, 5, 16, 0.78), 0 2px 5px rgba(0, 0, 0, 0.4);
   transform: translateY(-1px);
 }
 .btn-primary:active {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 -1px 0 rgba(0, 0, 0, 0.22) inset,
-    0 5px 12px rgba(212, 162, 78, 0.22);
+    0 5px 12px -3px rgba(0, 5, 16, 0.6);
 }
 
 .btn-ghost {
@@ -266,14 +282,14 @@ p {
 .btn-danger {
   background: linear-gradient(160deg, #f5695f, #d43d33);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px rgba(240, 85, 76, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -4px rgba(0, 5, 16, 0.7);
 }
 .btn-danger:hover {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset, 0 12px 26px rgba(240, 85, 76, 0.36);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset, 0 12px 26px -6px rgba(0, 5, 16, 0.78);
   transform: translateY(-1px);
 }
 .btn-danger:active {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 4px 10px rgba(240, 85, 76, 0.26);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 4px 10px -2px rgba(0, 5, 16, 0.62);
 }
 
 .btn-success-state {
@@ -347,7 +363,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 4px rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.34);
   background-color: var(--bg-card);
 }
 button:focus-visible {
@@ -363,9 +379,6 @@ button:focus-visible {
 /* ---------- Layout de app ---------- */
 #app {
   min-height: 100vh;
-  /* Espacio para la barra flotante: su altura + separación del borde +
-     aire de respiro para que no tape la última tarjeta del contenido. */
-  padding-bottom: calc(var(--nav-height) + 46px);
 }
 
 .app-shell {
@@ -386,7 +399,7 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(7, 8, 11, 0.86);
+  background: rgba(0, 11, 31, 0.86);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border-bottom: 1px solid var(--border-soft);
@@ -413,7 +426,7 @@ button:focus-visible {
   max-width: 960px;
   margin: 0 auto;
   padding: 16px;
-  animation: view-enter var(--dur-slow) var(--ease-premium) both;
+  animation: view-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 
 .view-title {
@@ -435,7 +448,7 @@ button:focus-visible {
   margin-bottom: 16px;
   box-shadow: var(--inset-hairline), var(--shadow-sm);
   transition: box-shadow var(--dur-base) var(--ease-premium), border-color var(--dur-base) ease;
-  animation: card-enter var(--dur-slow) var(--ease-premium) both;
+  animation: card-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 
 .card-flush {
@@ -496,7 +509,6 @@ button:focus-visible {
 }
 .stat-value.accent {
   color: var(--accent-strong);
-  text-shadow: 0 0 24px rgba(212, 162, 78, 0.25);
 }
 
 /* ---------- Badges / pills ---------- */
@@ -641,7 +653,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(212, 162, 78, 0.4);
+  box-shadow: 0 2px 6px rgba(0, 6, 18, 0.55);
   animation: nav-pill-in var(--dur-slow) var(--ease-premium);
 }
 
@@ -778,7 +790,7 @@ button:focus-visible {
   min-height: 54px;
   font-size: 16px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 16px 34px rgba(212, 162, 78, 0.3), 0 4px 10px rgba(0, 0, 0, 0.35);
+    0 16px 34px -8px rgba(0, 5, 16, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 
 /* ---------- Modal de venta rápida: layout de dos columnas en desktop ----------
@@ -819,13 +831,40 @@ button:focus-visible {
 
 /* ---------- Pantalla Servicios (barbero) ---------- */
 .services-view {
-  animation: view-enter var(--dur-slow) var(--ease-premium) both;
+  animation: view-enter var(--dur-slow) var(--ease-premium) backwards;
 }
+/* En el teléfono, nombre + cliente + importe + dos botones no caben en una
+   fila: el nombre se partía en dos renglones y los botones se montaban sobre
+   el texto de abajo. Se reparte en dos renglones a propósito — arriba qué se
+   vendió y de quién, abajo el importe y los botones. */
 .svc-record-row {
   transition: background var(--dur-fast) var(--ease-premium);
 }
 .svc-record-row:hover {
   background: rgba(255, 255, 255, 0.02);
+}
+@media (max-width: 560px) {
+  .svc-record-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .svc-record-row > .flex {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  /* El importe manda en su renglón: es el dato que se busca. */
+  .svc-record-row > .flex > strong {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: 23px;
+    line-height: 1;
+    color: var(--accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .svc-record-row .list-item-title {
+    font-size: 15px;
+  }
 }
 
 /* ---------- Tabs ---------- */
@@ -997,9 +1036,6 @@ tbody tr:active {
   transform: scale(1);
   animation: nav-pill-in var(--dur-slow) var(--ease-premium);
 }
-.nav-item.active .nav-icon {
-  filter: drop-shadow(0 0 7px rgba(212, 162, 78, 0.45));
-}
 @keyframes nav-pill-in {
   0% { opacity: 0; transform: scale(0.7); }
   60% { opacity: 1; transform: scale(1.06); }
@@ -1071,9 +1107,9 @@ tbody tr:active {
   padding: 32px 20px;
   padding-top: max(32px, env(safe-area-inset-top));
   padding-bottom: max(32px, env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse 900px 540px at 50% -8%, rgba(212, 162, 78, 0.11) 0%, transparent 60%),
-    radial-gradient(circle at 106% 10%, rgba(127, 164, 201, 0.06) 0%, transparent 42%),
-    radial-gradient(circle at 50% -16%, #1b1e26 0%, var(--bg) 58%);
+  background: radial-gradient(ellipse 900px 540px at 50% -8%, rgba(216, 172, 82, 0.11) 0%, transparent 60%),
+    radial-gradient(circle at 106% 10%, rgba(143, 179, 220, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 50% -16%, #0a2246 0%, var(--bg) 62%);
   position: relative;
   overflow: hidden;
 }
@@ -1081,7 +1117,7 @@ tbody tr:active {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 8% 112%, rgba(212, 162, 78, 0.09), transparent 46%),
+  background: radial-gradient(circle at 8% 112%, rgba(216, 172, 82, 0.09), transparent 46%),
     radial-gradient(circle at 102% 102%, rgba(0, 0, 0, 0.55), transparent 40%);
   pointer-events: none;
 }
@@ -1096,35 +1132,15 @@ tbody tr:active {
   margin-bottom: 32px;
   animation: fade-up var(--dur-slow) var(--ease-premium) both;
 }
-.login-brand .logo-mark {
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
-  background: var(--accent-gradient);
-  color: var(--accent-contrast);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  margin: 0 auto 20px;
-  position: relative;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -3px 0 rgba(0, 0, 0, 0.16) inset,
-    0 18px 40px rgba(212, 162, 78, 0.32), 0 4px 10px rgba(0, 0, 0, 0.35);
+/* El emblema completo, con su filigrana: es la pantalla donde más sitio hay
+   y donde conviene que se reconozca la casa antes de escribir nada. */
+.login-brand .marca-emblema {
+  max-width: 260px;
+  margin-bottom: 18px;
 }
-/* Resplandor ambiental detrás del emblema: da sensación de iluminación y
-   volumen sin animarlo ni convertirlo en un efecto llamativo. */
-.login-brand .logo-mark::after {
-  content: "";
-  position: absolute;
-  inset: -12px;
-  border-radius: 32px;
-  background: radial-gradient(circle, rgba(212, 162, 78, 0.22), transparent 70%);
-  z-index: -1;
-  filter: blur(3px);
-}
+
 .login-brand h1 {
+  display: none;   /* el nombre va dentro del emblema */
   font-size: 26px;
   letter-spacing: 0.07em;
 }
@@ -1138,7 +1154,7 @@ tbody tr:active {
   border-radius: var(--radius-xl);
   border-color: var(--border-soft);
   box-shadow: var(--inset-hairline), var(--shadow-lg);
-  animation: card-enter var(--dur-slow) var(--ease-premium) both;
+  animation: card-enter var(--dur-slow) var(--ease-premium) backwards;
   animation-delay: 90ms;
 }
 .login-box label {
@@ -1153,17 +1169,17 @@ tbody tr:active {
   font-size: 16px;
 }
 .login-box input:focus {
-  box-shadow: 0 0 0 4px var(--accent-soft), inset 0 1px 4px rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.34);
 }
 .login-box .btn-primary {
   min-height: 54px;
   font-size: 16px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 16px 34px rgba(212, 162, 78, 0.3), 0 4px 10px rgba(0, 0, 0, 0.35);
+    0 16px 34px -8px rgba(0, 5, 16, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 .login-box .btn-primary:hover {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 20px 42px rgba(212, 162, 78, 0.38), 0 4px 10px rgba(0, 0, 0, 0.35);
+    0 20px 42px -10px rgba(0, 5, 16, 0.82), 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 .login-links {
   text-align: center;
@@ -1345,7 +1361,7 @@ tbody tr:active {
 #loading-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 8, 11, 0.82);
+  background: rgba(0, 11, 31, 0.82);
   backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;
@@ -1361,7 +1377,6 @@ tbody tr:active {
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-  box-shadow: 0 0 18px rgba(212, 162, 78, 0.2);
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
@@ -1416,13 +1431,20 @@ tbody tr:active {
 .w-full { width: 100%; }
 
 /* ---------- Animaciones ---------- */
+/* Estas dos se rellenan con `backwards`, no con `both`, y la diferencia
+   importa: `both` conserva el fotograma final para siempre, y el final de
+   una animación de transformación es una matriz identidad, que SIGUE creando
+   bloque contenedor. Por eso la barra de venta rápida, que es position:
+   fixed, se anclaba al contenedor en lugar de a la pantalla y acababa fuera
+   de la vista. `backwards` evita el parpadeo inicial, que es para lo único
+   que hacía falta el relleno, y suelta el elemento al terminar. */
 @keyframes view-enter {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes card-enter {
   from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(14px); }
@@ -1469,9 +1491,9 @@ tbody tr:active {
   }
 }
 @keyframes pulse-success {
-  0% { box-shadow: 0 0 0 0 rgba(53, 199, 128, 0.45); }
-  70% { box-shadow: 0 0 0 12px rgba(53, 199, 128, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(53, 199, 128, 0); }
+  0% { transform: scale(1); }
+  45% { transform: scale(1.015); }
+  100% { transform: scale(1); }
 }
 .pulse-success {
   animation: pulse-success 0.6s var(--ease-premium);
@@ -1518,7 +1540,7 @@ tbody tr:active {
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px rgba(212, 162, 78, 0.25);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px -6px rgba(0, 6, 18, 0.8);
   }
   .sidebar-nav {
     display: flex;
@@ -1560,7 +1582,8 @@ tbody tr:active {
     font-weight: 700;
   }
   .sidebar-nav .nav-item.active::before {
-    box-shadow: inset 0 0 0 1px rgba(212, 162, 78, 0.28), var(--shadow-glow);
+    border-color: rgba(216, 172, 82, 0.4);
+    box-shadow: var(--shadow-glow);
   }
   .sidebar-footer {
     border-top: 1px solid var(--border-soft);
@@ -1601,7 +1624,7 @@ tbody tr:active {
    js/render-agenda-barber.js). .agenda-view envuelve cada pantalla solo
    para poder afinar aquí sin tocar dashboard/servicios/login. */
 .agenda-view {
-  animation: view-enter var(--dur-slow) var(--ease-premium) both;
+  animation: view-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 
 /* ---- Tabs (Citas / Horarios / Bloqueos) ---- */
@@ -1948,7 +1971,7 @@ tbody tr:active {
   position: relative;
   padding-left: 20px;
   overflow: hidden;
-  animation: card-enter var(--dur-slow) var(--ease-premium) both;
+  animation: card-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 /* Barra de acento por estado: una señal más (además del icono, la
    etiqueta y el color del badge) para que el estado nunca dependa solo
@@ -2096,16 +2119,20 @@ tbody tr:active {
    o semanas — esas pantallas no se tocan en esta etapa y su .stat-box ya
    existente sigue viéndose exactamente igual que antes. */
 .dashboard-view {
-  animation: view-enter var(--dur-slow) var(--ease-premium) both;
+  animation: view-enter var(--dur-slow) var(--ease-premium) backwards;
 }
 .dash-header {
   margin-bottom: 18px;
 }
 .dash-section-title {
-  font-size: 15px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--text);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 
 /* Tarjeta hero: el número más importante de la pantalla, con mucho más
@@ -2116,39 +2143,33 @@ tbody tr:active {
   padding: 26px 24px;
   margin-bottom: 16px;
   background: linear-gradient(165deg, var(--bg-card-2) 0%, var(--bg-card) 68%, var(--bg-elevated) 100%);
-  animation: card-enter var(--dur-slow) var(--ease-premium) both;
+  animation: card-enter var(--dur-slow) var(--ease-premium) backwards;
+}
+.dash-hero {
+  border-color: rgba(216, 172, 82, 0.28);
 }
 .dash-hero::before {
   content: "";
   position: absolute;
-  top: -46%;
-  right: -16%;
-  width: 230px;
-  height: 230px;
-  background: radial-gradient(circle, rgba(212, 162, 78, 0.16), transparent 70%);
+  top: -60%;
+  right: -24%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(216, 172, 82, 0.13), transparent 68%);
   pointer-events: none;
 }
 .dash-hero-label {
   position: relative;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .dash-hero-value {
   position: relative;
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--accent-strong);
-  text-shadow: 0 0 32px rgba(212, 162, 78, 0.26);
   font-variant-numeric: tabular-nums;
 }
 .dash-hero-sub {
   position: relative;
-  margin-top: 8px;
+  margin-top: 12px;
   color: var(--text-muted);
   font-size: 13.5px;
 }
@@ -2239,29 +2260,29 @@ tbody tr:active {
   cursor: pointer;
   text-align: left;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -2px 0 rgba(0, 0, 0, 0.16) inset,
-    0 14px 30px rgba(212, 162, 78, 0.26), 0 3px 8px rgba(0, 0, 0, 0.3);
+    0 14px 30px -7px rgba(0, 5, 16, 0.72), 0 3px 8px rgba(0, 0, 0, 0.4);
   transition: transform var(--dur-fast) var(--ease-press), box-shadow var(--dur-base) var(--ease-premium);
 }
 .dash-quick-action:hover {
   transform: translateY(-1px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.16) inset,
-    0 18px 38px rgba(212, 162, 78, 0.32), 0 3px 8px rgba(0, 0, 0, 0.3);
+    0 18px 38px -9px rgba(0, 5, 16, 0.78), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 .dash-quick-action:active {
   transform: scale(0.98) translateY(1px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset, 0 -1px 0 rgba(0, 0, 0, 0.2) inset,
-    0 6px 14px rgba(212, 162, 78, 0.22);
+    0 6px 14px -3px rgba(0, 5, 16, 0.62);
 }
 .dash-quick-action-icon {
   width: 42px;
   height: 42px;
   flex-shrink: 0;
   border-radius: var(--radius-md);
-  background: rgba(23, 19, 10, 0.16);
+  background: rgba(0, 11, 31, 0.18);
+  color: var(--accent-contrast);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
 }
 .dash-quick-action-text {
   flex: 1;
@@ -2350,6 +2371,9 @@ tbody tr:active {
   margin-bottom: 8px;
 }
 .vr-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -2420,7 +2444,7 @@ tbody tr:active {
 /* Guardada: un destello corto y vuelve a la normalidad. */
 .vr-chip-listo {
   border-color: var(--accent);
-  background: linear-gradient(160deg, rgba(212, 162, 78, 0.22), var(--bg-elevated));
+  background: linear-gradient(160deg, rgba(216, 172, 82, 0.22), var(--bg-elevated));
   animation: vr-latido var(--dur-slow, 420ms) var(--ease-premium, ease);
 }
 @keyframes vr-latido {
@@ -2465,8 +2489,8 @@ tbody tr:active {
   border-color: var(--accent);
 }
 @keyframes vr-aparece {
-  0%, 100% { box-shadow: var(--inset-hairline), var(--shadow-lg, 0 14px 40px rgba(0, 0, 0, 0.45)); }
-  40% { box-shadow: var(--inset-hairline), 0 0 0 3px rgba(212, 162, 78, 0.45); }
+  0%, 100% { border-color: var(--glass-border); }
+  40% { border-color: var(--accent-strong); }
 }
 /* La lista no puede quedar tapada por la barra. */
 .services-view-con-barra {
@@ -2485,4 +2509,259 @@ tbody tr:active {
   .vr-deshacer-btn:active {
     transform: none;
   }
+}
+
+/* =========================================================
+   EL RÓTULO DE LA BARBERÍA
+   El logotipo manda: azul marino de fondo, letra dorada condensada con
+   filigrana. Esta sección trae esa identidad a la pantalla — la tipografía
+   de rótulo, el logotipo en su sitio y la regla dorada que separa secciones,
+   que es el ornamento del propio logotipo reducido a lo que se lee a 14px.
+========================================================= */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/big-shoulders-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/big-shoulders-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- El logotipo, colocado ---------- */
+.marca-nombre {
+  height: 30px;
+  width: auto;
+  display: block;
+  flex: 0 0 auto;
+}
+.marca-emblema {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* El encabezado del teléfono: el rótulo a la izquierda, quién eres a la
+   derecha. Antes decía «Panel de barbero» y debajo el nombre; ahora la marca
+   ocupa ese lugar y el nombre queda donde se busca, junto a salir. */
+.topbar {
+  gap: 10px;
+}
+.topbar-quien {
+  margin-left: auto;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+.topbar-quien .topbar-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0;
+}
+.topbar-quien .topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-brand {
+  padding: 22px 18px 18px;
+  display: block;
+}
+
+/* ---------- Iconos dibujados ---------- */
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-icon .ico {
+  display: block;
+}
+/* El activo no cambia de grosor — eso haría bailar la fila. Cambia de color,
+   que es lo que el ojo lee primero. */
+.nav-item.active .nav-icon .ico {
+  color: var(--accent);
+}
+.hoja-mas-item {
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  gap: 12px;
+  justify-content: flex-start;
+}
+.hoja-mas-item .nav-icon {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* ---------- La voz de rótulo ---------- */
+.view-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(34px, 10vw, 46px);
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.view-sub {
+  font-size: 13.5px;
+  margin-bottom: 22px;
+}
+
+/* La regla dorada: el ornamento del logotipo, reducido a lo que se lee
+   pequeño — dos filetes y un rombo al centro. Es la firma de la casa y marca
+   dónde empieza cada sección. */
+.view-title::after,
+.regla-dorada {
+  content: "";
+  display: block;
+  width: 108px;
+  height: 9px;
+  margin-top: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='9' viewBox='0 0 108 9'%3E%3Cg fill='none' stroke='%23d8ac52' stroke-width='1'%3E%3Cpath d='M0 4.5h44M64 4.5h44'/%3E%3Cpath d='M54 1 57 4.5 54 8 51 4.5z' fill='%23d8ac52' stroke='none'/%3E%3Cpath d='M46 4.5h2M60 4.5h2'/%3E%3C/g%3E%3C/svg%3E") left center / 108px 9px no-repeat;
+}
+
+/* ---------- Las cifras, en voz de rótulo ---------- */
+.dash-hero-value,
+.stat-value,
+.vr-total strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.004em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.dash-hero-value {
+  font-size: clamp(54px, 17vw, 76px);
+  line-height: 0.88;
+}
+.stat-value {
+  font-size: 34px;
+  line-height: 0.95;
+}
+.dash-hero-label,
+.stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-faint);
+}
+
+/* ---------- Superficies del navegador ----------
+   Lo que no dibujamos también es de la casa: la selección, el cursor de
+   texto, el anillo de foco y la barra de desplazamiento vienen con los
+   valores del navegador, que no pertenecen a ningún diseño. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+input,
+textarea,
+select {
+  caret-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+* {
+  scrollbar-color: var(--border-strong) transparent;
+}
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* ---------- Ajustes de composición del rediseño ---------- */
+
+/* Tres tarjetas en una rejilla de dos dejaban media fila vacía. La tercera
+   ocupa el ancho y además gana jerarquía, que es lo que le corresponde: el
+   total de la semana pesa más que un conteo del día. */
+.stat-box-ancho {
+  grid-column: 1 / -1;
+}
+
+/* Reserva para la barra flotante. Va en el contenido que se desplaza, no en
+   #app: .app-shell mide 100vh, así que un relleno por fuera deja el hueco
+   DEBAJO del cascarón y la barra se sigue comiendo la última tarjeta. */
+@media (max-width: 980px) {
+  .container {
+    padding-bottom: calc(var(--nav-height) + 54px + env(safe-area-inset-bottom));
+  }
+}
+
+/* En computadora el rótulo ya está en la barra lateral: repetirlo en el
+   encabezado es decir dos veces lo mismo. */
+@media (min-width: 981px) {
+  .topbar .marca-nombre {
+    display: none;
+  }
+  .topbar-quien {
+    margin-left: 0;
+  }
+  .view-title {
+    font-size: clamp(42px, 4vw, 58px);
+  }
+}
+
+/* La fila de tarjetas pequeñas del escritorio apretaba las etiquetas hasta
+   partirlas en tres líneas. */
+@media (min-width: 981px) {
+  .stat-grid .stat-box {
+    min-width: 0;
+  }
+}
+
+/* El botón de acción, como en la referencia: ancho completo, color de la
+   casa, y sin que la barra inferior se lo coma. */
+.dash-quick-action {
+  margin-bottom: 8px;
 }

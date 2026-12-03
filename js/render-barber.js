@@ -6,14 +6,15 @@ import { startOfWeek, endOfWeek, toISODate, todayISO, weekLabel, formatDateText,
 import { updatePassword } from "./auth.js";
 import { tarjetaPushHTML, montarTarjetaPush } from "./push-ui.js";
 import { barraVentaRapidaHTML, montarBarraVentaRapida } from "./venta-rapida.js";
+import { icono } from "./iconos.js";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Inicio", icon: "🏠" },
-  { id: "agenda", label: "Agenda", icon: "🗓️" },
-  { id: "services", label: "Servicios", icon: "✂️" },
-  { id: "clients", label: "Clientes", icon: "👥" },
-  { id: "history", label: "Historial", icon: "📅" },
-  { id: "profile", label: "Perfil", icon: "👤" },
+  { id: "home", label: "Inicio", icon: "inicio" },
+  { id: "agenda", label: "Agenda", icon: "agenda" },
+  { id: "services", label: "Servicios", icon: "servicios" },
+  { id: "clients", label: "Clientes", icon: "clientes" },
+  { id: "history", label: "Historial", icon: "historial" },
+  { id: "profile", label: "Perfil", icon: "perfil" },
 ];
 
 export function barberNavItems() {
@@ -57,23 +58,34 @@ export async function renderBarberHome(container, ctx) {
         </div>
 
         <div class="card dash-hero">
-          <div class="dash-hero-label">Hoy — ingresos</div>
+          <div class="dash-hero-label">Hoy</div>
           <div class="dash-hero-value" id="dash-today-total">${formatCents(0)}</div>
+          <div class="regla-dorada"></div>
           <div class="dash-hero-sub">${completedToday.length} servicio${completedToday.length === 1 ? "" : "s"} · ${clientsToday} cliente${clientsToday === 1 ? "" : "s"} hoy</div>
         </div>
 
+        <button type="button" class="dash-quick-action" id="quick-register-home">
+          <span class="dash-quick-action-icon">${icono("servicios", 22)}</span>
+          <span class="dash-quick-action-text">
+            <span class="dash-quick-action-title">Registrar servicio</span>
+            <span class="dash-quick-action-sub">Una venta nueva, con o sin cliente</span>
+          </span>
+          <span class="dash-quick-action-arrow">→</span>
+        </button>
+
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-label">Hoy — servicios</div><div class="stat-value" id="dash-today-count">0</div></div>
-          <div class="stat-box"><div class="stat-label">Hoy — clientes</div><div class="stat-value" id="dash-today-clients">0</div></div>
-          <div class="stat-box"><div class="stat-label">Semana — total</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
+          <div class="stat-box"><div class="stat-label">Servicios</div><div class="stat-value" id="dash-today-count">0</div></div>
+          <div class="stat-box"><div class="stat-label">Clientes</div><div class="stat-value" id="dash-today-clients">0</div></div>
+          <div class="stat-box stat-box-ancho"><div class="stat-label">Total de la semana</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
         </div>
 
         <div class="card mt-16 dash-split-card">
-          <h3 class="dash-section-title">Resumen semanal (${weekLabel(weekStart)})</h3>
+          <h3 class="dash-section-title">Esta semana</h3>
+          <p class="field-help">${weekLabel(weekStart)}</p>
           <div class="stat-grid mt-8">
             <div class="stat-box">
               <div class="stat-label">Tu parte (${ctx.barber.default_percentage}%)</div>
-              <div class="stat-value text-success" id="dash-barber-share">${formatCents(0)}</div>
+              <div class="stat-value accent" id="dash-barber-share">${formatCents(0)}</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Good Barber</div>
@@ -82,14 +94,6 @@ export async function renderBarberHome(container, ctx) {
           </div>
         </div>
 
-        <button type="button" class="dash-quick-action" id="quick-register-home">
-          <span class="dash-quick-action-icon">➕</span>
-          <span class="dash-quick-action-text">
-            <span class="dash-quick-action-title">Registrar servicio</span>
-            <span class="dash-quick-action-sub">Nueva venta rápida para un cliente</span>
-          </span>
-          <span class="dash-quick-action-arrow">→</span>
-        </button>
       </div>
     `;
 
@@ -164,6 +168,7 @@ async function openQuickRegister(ctx, onDone) {
           <div class="card dash-hero qr-total-card">
             <div class="dash-hero-label">Total</div>
             <div class="dash-hero-value" id="qr-total">$0.00</div>
+          <div class="regla-dorada"></div>
           </div>
           <button type="button" class="btn btn-primary btn-block qr-confirm-cta" id="qr-confirm" disabled>Guardar servicio(s)</button>
         </div>
@@ -426,7 +431,7 @@ export async function renderBarberServices(container, ctx, opciones = {}) {
       <div class="services-view services-view-con-barra">
         <h2 class="view-title">Servicios</h2>
         <button type="button" class="dash-quick-action" id="new-service-btn">
-          <span class="dash-quick-action-icon">➕</span>
+          <span class="dash-quick-action-icon">${icono("servicios", 22)}</span>
           <span class="dash-quick-action-text">
             <span class="dash-quick-action-title">Registrar servicio</span>
             <span class="dash-quick-action-sub">Nueva venta rápida para un cliente</span>
@@ -444,6 +449,7 @@ export async function renderBarberServices(container, ctx, opciones = {}) {
         <div class="card dash-hero" id="services-day-total">
           <div class="dash-hero-label">Total del día</div>
           <div class="dash-hero-value" id="services-day-total-value">$0.00</div>
+          <div class="regla-dorada"></div>
         </div>
 
         <div class="card card-flush" id="services-list"><div class="text-center" style="padding:30px"><div class="spinner" style="margin:auto"></div></div></div>
@@ -606,6 +612,7 @@ async function openEditRecordForm(record, onDone) {
     <div class="card dash-hero qr-total-card mt-16">
       <div class="dash-hero-label">Total</div>
       <div class="dash-hero-value" id="er-total">$0.00</div>
+          <div class="regla-dorada"></div>
     </div>
     <div id="er-error" class="text-danger mt-8 hidden"></div>
     <button type="button" class="btn btn-primary btn-block mt-16 qr-confirm-cta" id="er-save">Guardar cambios</button>
