@@ -3274,3 +3274,255 @@ a {
     height: 150px;
   }
 }
+
+/* =========================================================
+   EL CARAMELO DE BARBERÍA
+   El poste de rayas que gira en la puerta de toda barbería. No se pone de
+   adorno: se pone a trabajar, como indicador de que algo está en marcha.
+   Sustituye al anillo que giraba —un anillo no es de nadie— en las 26
+   pantallas donde la aplicación espera.
+
+   Cómo gira sin trucos: las rayas son un degradado repetido en diagonal, y
+   lo que se anima es la POSICIÓN del degradado, no el elemento. Un cilindro
+   con rayas helicoidales se ve exactamente así cuando gira — y a diferencia
+   de rotar el elemento, esto no cuesta ni un repintado de diseño.
+========================================================= */
+
+.spinner {
+  width: 18px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      -60deg,
+      var(--accent) 0 5px,
+      var(--accent-strong) 5px 7px,
+      #14110a 7px 12px,
+      var(--accent-deep) 12px 14px
+    );
+  background-size: 100% 24px;
+  animation: caramelo 1.05s linear infinite;
+  box-shadow:
+    inset 2px 0 4px -1px rgba(255, 255, 255, 0.42),
+    inset -3px 0 6px -1px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+/* Los remates de latón: arriba y abajo, como el poste de verdad. */
+.spinner::before,
+.spinner::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  height: 5px;
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent-deep));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.spinner::before { top: 0; border-radius: 999px 999px 2px 2px; }
+.spinner::after  { bottom: 0; border-radius: 2px 2px 999px 999px; }
+
+@keyframes caramelo {
+  to { background-position: 0 -24px; }
+}
+
+/* El poste ancho: para la pantalla de carga de página completa, donde hay
+   sitio para que se vea lo que es. */
+#loading-overlay .spinner {
+  width: 26px;
+  height: 78px;
+}
+
+/* Quien tenga el movimiento desactivado ve el poste quieto, que sigue
+   diciendo «barbería» y no marea a nadie. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* ---------- El mismo caramelo, trabajando en un botón ----------
+   Mientras la venta viaja al servidor, las rayas recorren el botón. Es el
+   mismo objeto haciendo el mismo trabajo: decir que algo está pasando. */
+.btn-primary.cargando,
+.dash-quick-action.cargando {
+  color: transparent;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      -60deg,
+      var(--accent) 0 13px,
+      var(--accent-deep) 13px 19px,
+      var(--accent) 19px 32px
+    );
+  background-size: 48px 100%;
+  animation: caramelo-horizontal 0.9s linear infinite;
+}
+@keyframes caramelo-horizontal {
+  to { background-position: 48px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary.cargando,
+  .dash-quick-action.cargando {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   BOTONES CON CUERPO
+   Un botón plano se toca igual, pero no se siente. Estos tienen canto: una
+   luz de 1px arriba, un labio sólido abajo —el grosor de la pieza— y una
+   sombra de apoyo. Al pulsarlo baja de verdad: el labio se reduce a 1px y
+   el botón se desplaza lo mismo que midió de grosor. Eso es lo que hace que
+   el dedo note el recorrido.
+========================================================= */
+
+.btn-primary {
+  /* La luz cae de arriba, así que la cara superior es más clara. La
+     diferencia es de un 4%: es iluminación, no decoración. */
+  background-image: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 44%, var(--accent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 5px 0 var(--accent-deep),
+    0 9px 18px -5px rgba(0, 0, 0, 0.78);
+  transform: translateY(0);
+  transition: transform var(--dur-fast) var(--ease-press), box-shadow var(--dur-fast) var(--ease-press),
+    background var(--dur-base) var(--ease-premium);
+}
+.btn-primary:hover {
+  background-image: linear-gradient(180deg, #f6dda6 0%, var(--accent-strong) 44%, var(--accent-strong) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 5px 0 var(--accent-deep),
+    0 13px 24px -6px rgba(0, 0, 0, 0.82);
+  transform: translateY(0);
+}
+.btn-primary:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 2px 5px rgba(0, 0, 0, 0.3),
+    0 1px 0 var(--accent-deep),
+    0 2px 5px -1px rgba(0, 0, 0, 0.7);
+}
+
+.dash-quick-action {
+  background-image: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 44%, var(--accent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 5px 0 var(--accent-deep),
+    0 9px 18px -5px rgba(0, 0, 0, 0.78);
+}
+.dash-quick-action:hover {
+  background-image: linear-gradient(180deg, #f6dda6 0%, var(--accent-strong) 44%, var(--accent-strong) 100%);
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 5px 0 var(--accent-deep),
+    0 13px 24px -6px rgba(0, 0, 0, 0.82);
+}
+.dash-quick-action:active {
+  transform: translateY(4px) scale(1);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.3),
+    0 1px 0 var(--accent-deep),
+    0 2px 5px -1px rgba(0, 0, 0, 0.7);
+}
+
+/* El fantasma tiene el mismo cuerpo, en grafito: la jerarquía la da el
+   color, no la falta de volumen. */
+.btn-ghost {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 0 var(--bg);
+  transform: translateY(0);
+  transition: transform var(--dur-fast) var(--ease-press), box-shadow var(--dur-fast) var(--ease-press),
+    border-color var(--dur-base) ease;
+}
+.btn-ghost:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 1px 0 var(--bg);
+}
+
+/* El botón ya no se encoge al pulsar: ahora baja. Encogerse y bajar a la vez
+   es ruido, y además encogerse no es lo que hace una pieza física. */
+.btn:active {
+  transform: translateY(3px);
+}
+.btn-primary:disabled,
+.btn-danger:disabled {
+  transform: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+/* Mientras el caramelo corre, el botón se queda hundido: está ocupado. */
+.btn-primary.cargando,
+.dash-quick-action.cargando {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32), 0 1px 0 var(--accent-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .dash-quick-action {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   ELEGANCIA: UNA SOLA LUZ
+   Si el botón es una pieza con canto, los recuadros no pueden ser papel
+   recortado. No llevan sombra —seguirían siendo planos con filete— pero sí
+   la misma línea de luz de 1px arriba que tiene el botón. Es la misma
+   lámpara iluminando toda la pantalla, y es lo que hace que un conjunto se
+   vea armado y no pegado.
+========================================================= */
+
+.card,
+.stat-box,
+.lamina-foto,
+.vr-chip,
+.selector-dia input,
+.login-box .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+/* La lámina sin fotografía no se deja plana: un velo que cae desde arriba
+   le da la misma profundidad que al resto, y la inicial se asienta sobre
+   algo en vez de flotar en un rectángulo vacío. */
+.lamina-foto:has(.lamina-inicial) {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(216, 172, 82, 0.09) 0%, transparent 62%),
+    var(--bg-elevated);
+}
+.lamina:hover .lamina-foto {
+  border-color: var(--border-strong);
+}
+
+/* Los titulares de rótulo, un punto más cerrados: a 46px y más, el espacio
+   entre letras que funciona a 16px se abre de más y afloja la palabra. */
+.view-title,
+.anuncio-cifra {
+  letter-spacing: -0.004em;
+}
+
+/* La cifra del anuncio alineada ópticamente: el signo de pesos es más
+   angosto que un dígito y deja la columna descuadrada a la izquierda. */
+.anuncio-cifra {
+  margin-left: -0.012em;
+}
+
+/* Separaciones: más aire encima de un encabezado que debajo. Era al revés
+   en los bloques, y por eso parecía que el título pertenecía a lo de arriba. */
+.bloque + .bloque,
+.bloque + .tira {
+  margin-top: 34px;
+}

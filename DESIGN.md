@@ -231,9 +231,36 @@ remate, no un subrayado de procesador de texto.
 ## Components
 
 ### Buttons
-Primario: **píldora** (`999px`), plano dorado sólido —nunca degradado—, la
-palabra en mayúsculas condensadas y una flecha al final. Texto negro
-(9.4:1), mínimo 48px de alto. Fantasma: superficie elevada con borde.
+Primario: **píldora** (`999px`) con **cuerpo**. No es un plano: es una pieza
+con canto.
+- Una luz de 1px arriba y una sombra de 1px abajo, por dentro.
+- Un **labio** sólido de 5px en `accent-deep`: el grosor de la pieza.
+- Una sombra de apoyo, oscura y con desplazamiento.
+- Al pulsar, `translateY(4px)` y el labio se reduce a 1px: el botón recorre
+  exactamente lo que medía de grosor. Eso es lo que hace que el dedo note el
+  recorrido. **No se encoge**: encogerse no es lo que hace una pieza física.
+
+El degradado interior es de un 4% y va de arriba abajo: es iluminación, no
+decoración. La palabra en mayúsculas condensadas y una flecha al final.
+Texto negro (9.4:1), mínimo 48px de alto.
+
+El fantasma tiene el mismo cuerpo en grafito: la jerarquía la da el color,
+no la falta de volumen.
+
+### El caramelo de barbería
+El poste de rayas que gira en la puerta de toda barbería, puesto a trabajar
+como indicador de espera. Sustituye al anillo giratorio —un anillo no es de
+nadie— en las 26 pantallas donde la aplicación espera, y recorre el botón
+primario mientras un guardado viaja al servidor (`.cargando`).
+
+Gira sin trucos: las rayas son un degradado repetido en diagonal y lo que se
+anima es la POSICIÓN del degradado, no el elemento. Un cilindro con rayas
+helicoidales se ve exactamente así al girar, y a diferencia de rotar el
+elemento, esto no cuesta un repintado de diseño. Lleva remates de latón
+arriba y abajo y sombreado de cilindro a los lados.
+
+Con `prefers-reduced-motion` el poste se queda quieto: sigue diciendo
+«barbería» y no marea a nadie.
 
 ### La portada
 - `.anuncio` — kicker, cifra `clamp(66px, 22vw, 108px)`, subrayado, subtítulo
@@ -250,8 +277,10 @@ palabra en mayúsculas condensadas y una flecha al final. Texto negro
 - `.tira` + `.tira-col` — cuatro columnas separadas por filete.
 
 ### Cards / Containers
-**Planos**, sin degradado y sin sombra: relleno sólido y un filete de 1px
-que se ve, 22px de radio. La elevación se declara una vez, y aquí es el
+**Planos**, sin degradado y sin sombra proyectada: relleno sólido y un
+filete de 1px que se ve, 22px de radio. Llevan la **misma línea de luz de
+1px arriba** que el botón: es la misma lámpara iluminando toda la pantalla,
+y es lo que hace que el conjunto se vea armado y no pegado. La elevación se declara una vez, y aquí es el
 borde. La tarjeta de la cifra del día lleva filete dorado para distinguirse.
 **Tarjetas anidadas, nunca.**
 
@@ -285,6 +314,7 @@ desplazamiento están tematizados. Lo que no se dibuja también es de la casa.
 **No**
 - Emoji como iconos.
 - Resplandores de color sobre el fondo negro.
+- Que un botón se encoja al pulsar. Baja, como una pieza de verdad.
 - Degradados metálicos en los botones: la referencia usa planos sólidos.
 - Dorado repartido por toda la pantalla.
 - Cortar una etiqueta con puntos suspensivos: se acorta el texto.

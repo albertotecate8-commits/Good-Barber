@@ -262,6 +262,7 @@ function openBarberCreateForm(onDone) {
       errorBox.textContent = friendlyError(error) + " Si la función admin-create-barber no está desplegada, crea el usuario manualmente desde el Dashboard de Supabase (ver README).";
       errorBox.classList.remove("hidden");
       btn.disabled = false;
+      btn.classList.remove("cargando");
       btn.textContent = "Crear barbero";
     }
   });
@@ -325,6 +326,7 @@ function openBarberEditForm(barber, onDone) {
     try {
       const photo_url = await imagen.guardar();
       boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
       await data.updateBarber(barber.id, {
         name: nombre,
         bio: overlay.querySelector("#be-bio").value.trim() || null,
@@ -339,6 +341,7 @@ function openBarberEditForm(barber, onDone) {
     } catch (error) {
       mostrar(err, friendlyError(error));
       boton.disabled = false;
+      boton.classList.remove("cargando");
       boton.textContent = "Guardar";
     }
   });
@@ -679,6 +682,7 @@ function openServiceForm(service, onDone) {
     try {
       const image_url = await imagen.guardar();
       boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
       const comun = {
         name,
         description: overlay.querySelector("#sf-desc").value.trim() || null,
@@ -712,6 +716,7 @@ function openServiceForm(service, onDone) {
     } catch (error) {
       mostrar(err, friendlyError(error));
       boton.disabled = false;
+      boton.classList.remove("cargando");
       boton.textContent = "Guardar";
     }
   });
@@ -1136,6 +1141,7 @@ async function guardarSettings(boton, patch, onDone) {
   const textoOriginal = boton.textContent;
   boton.disabled = true;
   boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
   try {
     await data.updateSettings(patch);
     toast("Cambios guardados. Ya se ven en la página pública.", "success");
@@ -1143,7 +1149,9 @@ async function guardarSettings(boton, patch, onDone) {
   } catch (error) {
     toast(friendlyError(error), "error");
     boton.disabled = false;
+    boton.classList.remove("cargando");
     boton.textContent = textoOriginal;
+    boton.classList.remove("cargando");
   }
 }
 
@@ -1269,6 +1277,7 @@ function panelImagenes(panel, settings, onDone) {
     try {
       const [logo_url, hero_image_url] = await Promise.all([logo.guardar(), hero.guardar()]);
       boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
       await data.updateSettings({ logo_url, hero_image_url });
       toast("Imágenes actualizadas. Ya se ven en la página pública.", "success");
       onDone();
@@ -1276,6 +1285,7 @@ function panelImagenes(panel, settings, onDone) {
       err.textContent = friendlyError(error);
       err.hidden = false;
       boton.disabled = false;
+      boton.classList.remove("cargando");
       boton.textContent = "Guardar";
     }
   });
@@ -1422,6 +1432,7 @@ function openPortadaForm(slide, onDone) {
     try {
       const image_url = await imagen.guardar();
       boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
       const fila = {
         name,
         sort_order: Number(overlay.querySelector("#hs-order").value || 0),
@@ -1443,6 +1454,7 @@ function openPortadaForm(slide, onDone) {
     } catch (error) {
       mostrar(err, friendlyError(error));
       boton.disabled = false;
+      boton.classList.remove("cargando");
       boton.textContent = "Guardar";
     }
   });
@@ -1587,6 +1599,7 @@ function openCorteForm(corte, onDone) {
     try {
       const image_url = await imagen.guardar();
       boton.textContent = "Guardando…";
+      boton.classList.add("cargando");
       const fila = {
         name,
         description: overlay.querySelector("#fc-desc").value.trim() || null,
@@ -1608,6 +1621,7 @@ function openCorteForm(corte, onDone) {
     } catch (error) {
       mostrar(err, friendlyError(error));
       boton.disabled = false;
+      boton.classList.remove("cargando");
       boton.textContent = "Guardar";
     }
   });

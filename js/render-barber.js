@@ -431,6 +431,7 @@ async function openQuickRegister(ctx, onDone) {
     saving = true;
     confirmBtn.disabled = true;
     confirmBtn.textContent = "Guardando…";
+      confirmBtn.classList.add("cargando");
     try {
       if (!saleId) saleId = crypto.randomUUID();
       await data.createServiceRecordsBatch({
@@ -450,6 +451,7 @@ async function openQuickRegister(ctx, onDone) {
       toast(friendlyError(error), "error");
       saving = false;
       confirmBtn.disabled = false;
+      confirmBtn.classList.remove("cargando");
       confirmBtn.textContent = "Guardar servicio(s)";
     }
   });
@@ -690,6 +692,7 @@ async function openEditRecordForm(record, onDone) {
     const btn = overlay.querySelector("#er-save");
     btn.disabled = true;
     btn.textContent = "Guardando…";
+    btn.classList.add("cargando");
     try {
       await data.updateServiceRecord(record.id, {
         record_date: recordDate,
@@ -711,6 +714,7 @@ async function openEditRecordForm(record, onDone) {
       errorBox.textContent = friendlyError(error);
       errorBox.classList.remove("hidden");
       btn.disabled = false;
+      btn.classList.remove("cargando");
       btn.textContent = "Guardar cambios";
     }
   });

@@ -54,6 +54,7 @@ export function renderLogin(root, { onSignedIn }) {
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Entrando…";
+      submitBtn.classList.add("cargando");
       try {
         await signIn(email, password);
         onSignedIn();
@@ -62,6 +63,7 @@ export function renderLogin(root, { onSignedIn }) {
         errorBox.classList.remove("hidden");
       } finally {
         submitBtn.disabled = false;
+        submitBtn.classList.remove("cargando");
         submitBtn.textContent = "Iniciar sesión";
       }
     });
@@ -176,6 +178,7 @@ export function renderLogin(root, { onSignedIn }) {
         errorBox.textContent = friendlyError(error);
         errorBox.classList.remove("hidden");
         submitBtn.disabled = false;
+        submitBtn.classList.remove("cargando");
         submitBtn.textContent = "Crear administrador";
       }
     });
@@ -262,6 +265,7 @@ export function renderPasswordRecovery(root, { onDone }) {
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Guardando…";
+      submitBtn.classList.add("cargando");
     try {
       await updatePassword(password);
       done = true;
@@ -273,6 +277,7 @@ export function renderPasswordRecovery(root, { onDone }) {
       errorBox.textContent = friendlyError(error);
       errorBox.classList.remove("hidden");
       submitBtn.disabled = false;
+      submitBtn.classList.remove("cargando");
       submitBtn.textContent = "Guardar nueva contraseña";
     }
   });
