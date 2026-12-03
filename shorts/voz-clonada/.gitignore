@@ -1,0 +1,7 @@
+# El repositorio es PÚBLICO: nunca subir la grabación de la voz ni audios generados.
+*.wav
+*.m4a
+*.mp3
+*.flac
+referencia/
+salida/
