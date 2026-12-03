@@ -2,10 +2,10 @@ import * as data from "./data.js";
 import { toast, friendlyError, showLoading, confirmDialog, openModal, escapeHtml, animateNumberText } from "./ui.js";
 import { formatCents, toCents, fromCents } from "./money.js";
 import { dayTotalCents, groupRecordsByDate, weekTotalCents, settlementBreakdown, recordLineTotalCents } from "./calc.js";
-import { startOfWeek, endOfWeek, toISODate, todayISO, weekLabel, formatDateText, DIAS, dayNameFromDate, parseISODate } from "./dates.js";
+import { startOfWeek, endOfWeek, toISODate, todayISO, weekLabel, formatDateText, formatDateLong, DIAS, dayNameFromDate, parseISODate } from "./dates.js";
 import { updatePassword } from "./auth.js";
 import { tarjetaPushHTML, montarTarjetaPush } from "./push-ui.js";
-import { barraVentaRapidaHTML, montarBarraVentaRapida } from "./venta-rapida.js";
+import { barraVentaRapidaHTML, montarBarraVentaRapida, railVentaRapidaHTML, montarRailVentaRapida } from "./venta-rapida.js";
 import { icono } from "./iconos.js";
 
 const NAV_ITEMS = [
@@ -50,56 +50,92 @@ export async function renderBarberHome(container, ctx) {
       barberPercentage: ctx.barber.default_percentage,
     });
 
+
     container.innerHTML = `
-      <div class="dashboard-view">
-        <div class="dash-header">
-          <h2 class="view-title">Hola, ${escapeHtml(ctx.barber.name)}</h2>
-          <p class="view-sub">${formatDateText(new Date())}</p>
-        </div>
+      <div class="portada">
 
-        <div class="card dash-hero">
-          <div class="dash-hero-label">Hoy</div>
-          <div class="dash-hero-value" id="dash-today-total">${formatCents(0)}</div>
-          <div class="regla-dorada"></div>
-          <div class="dash-hero-sub">${completedToday.length} servicio${completedToday.length === 1 ? "" : "s"} · ${clientsToday} cliente${clientsToday === 1 ? "" : "s"} hoy</div>
-        </div>
+        <!-- EL ANUNCIO. Lo que la referencia hace con la fotografía del
+             modelo y el titular encima, aquí lo hace el dinero del día: es
+             la única cifra que el barbero busca al abrir. -->
+        <section class="anuncio">
+          <p class="anuncio-kicker">Hoy · ${escapeHtml(formatDateLong(new Date()))}</p>
+          <p class="anuncio-cifra" id="dash-today-total">${formatCents(0)}</p>
+          <span class="regla-dorada"></span>
+          <p class="anuncio-sub">
+            <strong id="dash-today-count">0</strong> servicio${completedToday.length === 1 ? "" : "s"}
+            · <strong id="dash-today-clients">0</strong> cliente${clientsToday === 1 ? "" : "s"}
+          </p>
+          <button type="button" class="btn btn-primary btn-anuncio" id="quick-register-home">
+            Registrar venta
+            <span class="btn-flecha" aria-hidden="true">→</span>
+          </button>
+        </section>
 
-        <button type="button" class="dash-quick-action" id="quick-register-home">
-          <span class="dash-quick-action-icon">${icono("servicios", 22)}</span>
-          <span class="dash-quick-action-text">
-            <span class="dash-quick-action-title">Registrar servicio</span>
-            <span class="dash-quick-action-sub">Una venta nueva, con o sin cliente</span>
-          </span>
-          <span class="dash-quick-action-arrow">→</span>
-        </button>
+        ${railVentaRapidaHTML()}
 
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-label">Servicios</div><div class="stat-value" id="dash-today-count">0</div></div>
-          <div class="stat-box"><div class="stat-label">Clientes</div><div class="stat-value" id="dash-today-clients">0</div></div>
-          <div class="stat-box stat-box-ancho"><div class="stat-label">Total de la semana</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
-        </div>
+        <!-- LO DE HOY. El equivalente de «Best Sellers»: la lista corta de
+             lo que ya pasó, con salida a la pantalla completa. -->
+        <section class="bloque">
+          <header class="bloque-cabecera">
+            <h3 class="bloque-titulo">Lo de hoy</h3>
+            <button type="button" class="bloque-vertodo" data-ir="services">Ver todo <span aria-hidden="true">→</span></button>
+          </header>
+          <div id="dash-hoy-lista"></div>
+        </section>
 
-        <div class="card mt-16 dash-split-card">
-          <h3 class="dash-section-title">Esta semana</h3>
-          <p class="field-help">${weekLabel(weekStart)}</p>
-          <div class="stat-grid mt-8">
-            <div class="stat-box">
-              <div class="stat-label">Tu parte (${ctx.barber.default_percentage}%)</div>
-              <div class="stat-value accent" id="dash-barber-share">${formatCents(0)}</div>
+        <!-- LA TIRA. Cuatro columnas de dato duro al pie, como la tira de
+             «FREE SHIPPING / EASY RETURNS» de la referencia. -->
+        <section class="tira" aria-label="Resumen de la semana">
+          <p class="tira-titulo">Esta semana · ${escapeHtml(weekLabel(weekStart))}</p>
+          <div class="tira-cols">
+            <div class="tira-col">
+              <span class="tira-dato" id="dash-week-count">0</span>
+              <span class="tira-etiqueta">Servicios</span>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">Good Barber</div>
-              <div class="stat-value" id="dash-business-share">${formatCents(0)}</div>
+            <div class="tira-col">
+              <span class="tira-dato" id="dash-week-total">${formatCents(0)}</span>
+              <span class="tira-etiqueta">Vendido</span>
+            </div>
+            <div class="tira-col">
+              <span class="tira-dato acento" id="dash-barber-share">${formatCents(0)}</span>
+              <span class="tira-etiqueta">Tu parte · ${ctx.barber.default_percentage}%</span>
+            </div>
+            <div class="tira-col">
+              <span class="tira-dato" id="dash-business-share">${formatCents(0)}</span>
+              <span class="tira-etiqueta">Good Barber</span>
             </div>
           </div>
-        </div>
-
+        </section>
       </div>
     `;
+
+    // La lista corta de hoy: las tres últimas, que es lo que cabe sin
+    // empujar la tira de la semana fuera de la pantalla.
+    const lista = container.querySelector("#dash-hoy-lista");
+    const pintarHoy = (registros) => {
+      const ultimas = [...registros].reverse().slice(0, 3);
+      lista.innerHTML = ultimas.length === 0
+        ? `<p class="bloque-vacio">Todavía no hay ventas hoy. Toca un servicio aquí arriba y queda registrada.</p>`
+        : ultimas.map((r) => `
+            <div class="renglon">
+              <span class="renglon-nombre">${escapeHtml(r.service_name)}${r.quantity > 1 ? ` ×${r.quantity}` : ""}</span>
+              <span class="renglon-sub">${r.clients?.name ? escapeHtml(r.clients.name) : "Sin cliente"} · ${r.record_time?.slice(0, 5) || ""}</span>
+              <span class="renglon-importe">${formatCents(recordLineTotalCents(r))}</span>
+            </div>`).join("");
+    };
+    pintarHoy(completedToday);
+
+    container.querySelector("[data-ir]")?.addEventListener("click", () => ctx.irA?.("services"));
+
+    await montarRailVentaRapida(container, {
+      barberId,
+      onRegistrada: () => renderBarberHome(container, ctx),
+    });
 
     animateNumberText(container.querySelector("#dash-today-total"), 0, todayTotal, formatCents);
     animateNumberText(container.querySelector("#dash-today-count"), 0, completedToday.length, (v) => String(Math.round(v)));
     animateNumberText(container.querySelector("#dash-today-clients"), 0, clientsToday, (v) => String(Math.round(v)));
+    animateNumberText(container.querySelector("#dash-week-count"), 0, weekRecords.filter((r) => r.status === "completed").length, (v) => String(Math.round(v)));
     animateNumberText(container.querySelector("#dash-week-total"), 0, weekTotal, formatCents);
     animateNumberText(container.querySelector("#dash-barber-share"), 0, barberShare, formatCents);
     animateNumberText(container.querySelector("#dash-business-share"), 0, businessShare, formatCents);

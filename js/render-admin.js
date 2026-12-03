@@ -2,7 +2,7 @@ import * as data from "./data.js";
 import { toast, friendlyError, showLoading, confirmDialog, openModal, escapeHtml, animateNumberText } from "./ui.js";
 import { formatCents, toCents } from "./money.js";
 import { dayTotalCents, groupRecordsByDate, weekTotalCents, settlementBreakdown, recordsTotalCents, recordLineTotalCents } from "./calc.js";
-import { startOfWeek, endOfWeek, toISODate, todayISO, weekLabel, formatDateText, parseISODate } from "./dates.js";
+import { startOfWeek, endOfWeek, toISODate, todayISO, weekLabel, formatDateText, formatDateLong, parseISODate } from "./dates.js";
 import { imageFieldHTML, wireImageField } from "./image-field.js";
 import { borrarImagen } from "./media.js";
 import { tarjetaPushHTML, montarTarjetaPush } from "./push-ui.js";
@@ -59,49 +59,61 @@ export async function renderAdminDashboard(container) {
     });
 
     container.innerHTML = `
-      <div class="dashboard-view">
-        <div class="dash-header">
-          <h2 class="view-title">Resumen</h2>
-          <p class="view-sub">${formatDateText(new Date())}</p>
-        </div>
+      <div class="portada">
 
-        <div class="card dash-hero">
-          <div class="dash-hero-label">Ventas de hoy</div>
-          <div class="dash-hero-value" id="dash-today-total">${formatCents(0)}</div>
-          <div class="regla-dorada"></div>
-          <div class="dash-hero-sub">${todayRecords.length} servicio${todayRecords.length === 1 ? "" : "s"} registrado${todayRecords.length === 1 ? "" : "s"} hoy</div>
-        </div>
+        <!-- EL ANUNCIO: el dinero de hoy, que es lo que el administrador
+             abre a ver. Todo lo demás se subordina. -->
+        <section class="anuncio">
+          <p class="anuncio-kicker">Hoy · ${escapeHtml(formatDateLong(new Date()))}</p>
+          <p class="anuncio-cifra" id="dash-today-total">${formatCents(0)}</p>
+          <span class="regla-dorada"></span>
+          <p class="anuncio-sub">
+            <strong>${todayRecords.length}</strong> servicio${todayRecords.length === 1 ? "" : "s"} registrado${todayRecords.length === 1 ? "" : "s"}
+          </p>
+        </section>
 
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-label">Semana</div><div class="stat-value" id="dash-week-total">${formatCents(0)}</div></div>
-          <div class="stat-box"><div class="stat-label">Mes</div><div class="stat-value" id="dash-month-total">${formatCents(0)}</div></div>
-          <div class="stat-box"><div class="stat-label">Servicios</div><div class="stat-value" id="dash-week-count">0</div></div>
-        </div>
-
-        <h3 class="dash-section-title mt-16">Por barbero</h3>
-        <p class="field-help">Semana actual</p>
-        <div class="card card-flush dash-perf-list">
+        <!-- POR BARBERO: el equivalente de la lista de productos. Cada
+             barbero con lo suyo y el reparto debajo. -->
+        <section class="bloque">
+          <header class="bloque-cabecera">
+            <h3 class="bloque-titulo">Por barbero</h3>
+            <span class="bloque-nota">${escapeHtml(weekLabel(weekStart))}</span>
+          </header>
           ${
             perBarber.length
-              ? perBarber
-                  .map(
-                    (p) => `
-              <div class="dash-perf-row">
-                <div class="dash-perf-id">
-                  <div class="dash-perf-name">${escapeHtml(p.barber.name)}</div>
-                  <div class="dash-perf-meta">${p.count} servicio${p.count === 1 ? "" : "s"}</div>
-                </div>
-                <div class="dash-perf-amounts">
-                  <div class="dash-perf-total">${formatCents(p.total)}</div>
-                  <div class="dash-perf-split">${formatCents(p.barberShare)} barbero · ${formatCents(p.businessShare)} Good Barber</div>
-                </div>
-              </div>
-            `
-                  )
-                  .join("")
-              : `<div class="empty-state"><div class="icon">💈</div>Sin barberos registrados todavía.</div>`
+              ? perBarber.map((p) => `
+            <div class="renglon">
+              <span class="renglon-nombre">${escapeHtml(p.barber.name)}</span>
+              <span class="renglon-sub">${p.count} servicio${p.count === 1 ? "" : "s"} · ${formatCents(p.barberShare)} para él · ${formatCents(p.businessShare)} para la casa</span>
+              <span class="renglon-importe">${formatCents(p.total)}</span>
+            </div>`).join("")
+              : `<p class="bloque-vacio">Sin barberos registrados todavía.</p>`
           }
-        </div>
+        </section>
+
+        <!-- LA TIRA: los acumulados, al pie y en pequeño. Son contexto, no
+             la noticia del día. -->
+        <section class="tira" aria-label="Acumulados">
+          <p class="tira-titulo">Acumulado</p>
+          <div class="tira-cols">
+            <div class="tira-col">
+              <span class="tira-dato acento" id="dash-week-total">${formatCents(0)}</span>
+              <span class="tira-etiqueta">Semana</span>
+            </div>
+            <div class="tira-col">
+              <span class="tira-dato" id="dash-month-total">${formatCents(0)}</span>
+              <span class="tira-etiqueta">Mes</span>
+            </div>
+            <div class="tira-col">
+              <span class="tira-dato" id="dash-week-count">0</span>
+              <span class="tira-etiqueta">Servicios · semana</span>
+            </div>
+            <div class="tira-col">
+              <span class="tira-dato">${barbers.length}</span>
+              <span class="tira-etiqueta">Barberos</span>
+            </div>
+          </div>
+        </section>
       </div>
     `;
 

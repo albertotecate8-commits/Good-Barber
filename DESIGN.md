@@ -103,12 +103,22 @@ components:
 
 ## Overview
 
-El panel toma de la referencia que puso el dueño su MANERA, no su paleta:
-botones de píldora con la palabra en mayúsculas condensadas y una flecha,
-recuadros planos con un filete visible en vez de degradados, un titular
-grande de verdad con subrayado de marcador, encabezados de sección discretos
-y navegación de iconos de línea donde el activo se marca con color, no con
-cápsula.
+El panel toma de la referencia que puso el dueño su ESQUELETO y su manera,
+no su paleta.
+
+El esqueleto no apila tarjetas iguales una tras otra, que era lo que hacía
+Good Barber. Alterna cuatro densidades distintas, y eso es lo que hace que
+la pantalla se lea de un vistazo:
+
+1. **El anuncio** ocupa la primera pantalla con una sola cifra enorme.
+2. **El carrusel** se desplaza en horizontal, con láminas.
+3. **La lista** es corta y tiene salida («Ver todo →»).
+4. **La tira** cierra al pie con cuatro columnas de dato duro.
+
+Y su manera: botones de píldora con la palabra en mayúsculas condensadas y
+una flecha, planos con un filete visible en vez de degradados, encabezados
+de sección discretos y navegación de iconos de línea donde el activo se
+marca con color, no con cápsula.
 
 Los colores son los de Good Barber: el negro de fondo y el dorado del
 rótulo.
@@ -188,8 +198,13 @@ mide 100vh y un relleno por fuera deja el hueco debajo del cascarón.
 De 981px en adelante aparece la barra lateral con el emblema, y el encabezado
 deja de repetir la marca.
 
-Rejilla de estadísticas a dos columnas. **Tres tarjetas no dejan una
-huérfana:** la tercera ocupa el ancho (`.stat-box-ancho`).
+**La portada no usa tarjetas.** `.anuncio`, `.bloque`, `.renglon` y `.tira`
+se separan con filetes, no con cajas: una pila de recuadros iguales es el
+contenedor perezoso, y era justo el problema del diseño anterior.
+
+El carrusel (`.rail`) se sale 16px del margen derecho a propósito, para que
+se vea que hay más a la derecha. La tira pasa de cuatro a dos columnas por
+debajo de 400px, donde cuatro aprietan el dinero.
 
 ## Elevation & Depth
 
@@ -219,6 +234,20 @@ remate, no un subrayado de procesador de texto.
 Primario: **píldora** (`999px`), plano dorado sólido —nunca degradado—, la
 palabra en mayúsculas condensadas y una flecha al final. Texto negro
 (9.4:1), mínimo 48px de alto. Fantasma: superficie elevada con borde.
+
+### La portada
+- `.anuncio` — kicker, cifra `clamp(66px, 22vw, 108px)`, subrayado, subtítulo
+  y el botón de ancho completo. La cifra lleva `padding-top: 0.06em` porque
+  con `line-height: 0.82` la caja no contiene sus propios trazos ascendentes
+  y se monta sobre el kicker.
+- `.bloque` + `.bloque-cabecera` — título a la izquierda, `Ver todo →` o una
+  nota a la derecha.
+- `.rail` + `.lamina` — láminas de 118px (150px en computadora) con la foto
+  del servicio. **Sin foto, la inicial en grande**, no un icono de adorno:
+  una letra se lee desde lejos y no finge ser una fotografía.
+- `.renglon` — rejilla de dos columnas y dos filas: nombre arriba, quién y
+  cuándo debajo, importe a la derecha ocupando las dos filas.
+- `.tira` + `.tira-col` — cuatro columnas separadas por filete.
 
 ### Cards / Containers
 **Planos**, sin degradado y sin sombra: relleno sólido y un filete de 1px

@@ -21,6 +21,25 @@ import { icono } from "./iconos.js";
 // Cuánto se queda en pantalla el «Deshacer» antes de desaparecer.
 const SEGUNDOS_PARA_DESHACER = 8;
 
+/* Registra una venta de un servicio. Lo usan las dos presentaciones: la
+   barra flotante de Servicios y el carrusel de la portada.
+
+   El identificador de la venta se genera UNA vez por toque: el RPC es
+   idempotente por sale_id, así que un reintento de red devuelve la venta que
+   ya se guardó en lugar de crear una segunda. */
+export async function registrarVenta({ barberId, servicio }) {
+  const saleId = crypto.randomUUID();
+  const filas = await data.createServiceRecordsBatch({
+    barberId,
+    clientId: null,
+    items: [{ service: servicio, quantity: 1 }],
+    saleId,
+  });
+  const fila = Array.isArray(filas) ? filas[0] : filas;
+  if (!fila?.id) throw new Error("La venta no se guardó. Vuelve a intentarlo.");
+  return { fila, importe: servicio.price_cents };
+}
+
 export function barraVentaRapidaHTML() {
   return `
     <div class="vr-barra" id="vr-barra" hidden>
@@ -125,23 +144,8 @@ export async function montarBarraVentaRapida(raiz, { barberId, totalDelDia, onRe
       boton.dataset.guardando = "1";
       boton.classList.add("vr-chip-guardando");
 
-      // El identificador de la venta se genera UNA vez por toque y se reusa
-      // si hay reintento: el RPC es idempotente por sale_id, así que un
-      // reintento de red devuelve la venta que ya se guardó en lugar de
-      // crear una segunda.
-      const saleId = crypto.randomUUID();
-
       try {
-        const filas = await data.createServiceRecordsBatch({
-          barberId,
-          clientId: null,
-          items: [{ service: servicio, quantity: 1 }],
-          saleId,
-        });
-        const fila = Array.isArray(filas) ? filas[0] : filas;
-        if (!fila?.id) throw new Error("La venta no se guardó. Vuelve a intentarlo.");
-
-        const importe = servicio.price_cents;
+        const { fila, importe } = await registrarVenta({ barberId, servicio });
         total += importe;
         pintarTotal();
         boton.classList.add("vr-chip-listo");
@@ -153,6 +157,113 @@ export async function montarBarraVentaRapida(raiz, { barberId, totalDelDia, onRe
       } finally {
         boton.dataset.guardando = "0";
         boton.classList.remove("vr-chip-guardando");
+      }
+    });
+  });
+}
+
+/* ---------------------------------------------------------------
+   EL CARRUSEL DE LA PORTADA
+
+   La misma venta de un toque, pero presentada como la fila de categorías
+   de la referencia: láminas que se desplazan en horizontal, con la foto del
+   servicio cuando la hay y su nombre y precio debajo.
+
+   Cuando un servicio no tiene foto cargada, la lámina NO se rellena con un
+   icono de adorno: lleva la inicial del servicio en grande, en la voz de
+   rótulo. Es honesto y se lee desde lejos, que es de lo que se trata.
+   --------------------------------------------------------------- */
+
+export function railVentaRapidaHTML() {
+  return `
+    <section class="bloque" id="vr-rail-bloque" hidden>
+      <header class="bloque-cabecera">
+        <h3 class="bloque-titulo">Venta rápida</h3>
+        <span class="bloque-nota">Un toque = una venta</span>
+      </header>
+      <div class="rail" id="vr-rail" role="group" aria-label="Registrar una venta con un toque"></div>
+      <div class="vr-deshacer" id="vr-rail-deshacer" hidden></div>
+    </section>`;
+}
+
+export async function montarRailVentaRapida(raiz, { barberId, onRegistrada }) {
+  const bloque = raiz.querySelector("#vr-rail-bloque");
+  const rail = raiz.querySelector("#vr-rail");
+  const cajaDeshacer = raiz.querySelector("#vr-rail-deshacer");
+  if (!bloque || !rail) return;
+
+  let servicios = [];
+  try {
+    servicios = await data.listServices(true);
+  } catch (error) {
+    toast(friendlyError(error), "error");
+    return;
+  }
+  if (servicios.length === 0) return;
+
+  rail.innerHTML = servicios
+    .map((s) => {
+      const foto = s.image_url
+        ? `<img src="${escapeHtml(s.image_url)}" alt="" loading="lazy">`
+        : `<span class="lamina-inicial">${escapeHtml((s.name || "?").trim().charAt(0).toUpperCase())}</span>`;
+      return `
+      <button type="button" class="lamina" data-servicio="${s.id}"
+              aria-label="Registrar ${escapeHtml(s.name)} por ${formatCents(s.price_cents)}">
+        <span class="lamina-foto">${foto}</span>
+        <span class="lamina-nombre">${escapeHtml(s.name)}</span>
+        <span class="lamina-precio">${formatCents(s.price_cents)}</span>
+      </button>`;
+    })
+    .join("");
+  bloque.hidden = false;
+
+  let tiempo = null;
+  const ocultar = () => {
+    if (tiempo) clearTimeout(tiempo);
+    tiempo = null;
+    cajaDeshacer.hidden = true;
+    cajaDeshacer.innerHTML = "";
+  };
+
+  rail.querySelectorAll("[data-servicio]").forEach((boton) => {
+    const servicio = servicios.find((s) => s.id === boton.dataset.servicio);
+    boton.addEventListener("click", async () => {
+      if (boton.dataset.guardando === "1") return;   // doble toque
+      boton.dataset.guardando = "1";
+      boton.classList.add("lamina-guardando");
+      try {
+        const { fila, importe } = await registrarVenta({ barberId, servicio });
+        boton.classList.add("lamina-listo");
+        setTimeout(() => boton.classList.remove("lamina-listo"), 900);
+
+        cajaDeshacer.innerHTML = `
+          <span class="vr-deshacer-texto">✓ ${escapeHtml(servicio.name)} · ${formatCents(importe)}</span>
+          <button type="button" class="vr-deshacer-btn" id="vr-rail-undo">Deshacer</button>`;
+        cajaDeshacer.hidden = false;
+        cajaDeshacer.querySelector("#vr-rail-undo").addEventListener("click", async (e) => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          b.textContent = "Deshaciendo…";
+          try {
+            await data.cancelServiceRecord(fila.id);
+            ocultar();
+            toast("Venta cancelada. Queda en el historial como cancelada.", "success");
+            if (onRegistrada) onRegistrada();
+          } catch (error) {
+            b.disabled = false;
+            b.textContent = "Deshacer";
+            toast(friendlyError(error), "error");
+          }
+        });
+        if (tiempo) clearTimeout(tiempo);
+        tiempo = setTimeout(ocultar, SEGUNDOS_PARA_DESHACER * 1000);
+
+        if (onRegistrada) onRegistrada();
+      } catch (error) {
+        toast(friendlyError(error), "error");
+      } finally {
+        boton.dataset.guardando = "0";
+        boton.classList.remove("lamina-guardando");
       }
     });
   });

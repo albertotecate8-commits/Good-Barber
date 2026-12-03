@@ -176,7 +176,7 @@ function mountBarberShell(ctx) {
       onNavigate: navigate,
       onLogout: handleLogout,
     });
-    barberViews[viewId](content, ctx, opciones);
+    barberViews[viewId](content, { ...ctx, irA: navigate }, opciones);
   }
 
   const parametros = new URLSearchParams(window.location.search);
